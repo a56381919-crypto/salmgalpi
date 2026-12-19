@@ -73,7 +73,7 @@ small,.muted{color:var(--muted)}small{font-size:13px}
 .cover strong{font-size:clamp(13px,2vw,20px);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .cover .ornament{font-size:25px;margin-bottom:10px;font-family:Georgia,serif}
 .cover small{font-family:var(--sans);color:#fff4dfd0;font-size:10px;line-height:1.4;margin-top:12px}
-.cover img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.cover img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;background:#f1eee6}
 .book strong.title{display:block;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
 .book .meta{font-size:12px;color:var(--muted);display:block;margin-top:4px}
 .reading{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
@@ -205,6 +205,74 @@ textarea{min-height:84px;resize:vertical}
 .book,.book .cover,.book .cover small,.book .title,.book .meta,.reading-card,.reading-card .info h3,.reading-card .cover,.reading-card .cover small,.group-item,.group-item .info h3,.group-item .cover,.club-card,.club-card .info h3,.nav button,.tabs button,.stat small,.link,.controls,.search{font-family:var(--ridi)}
 .nav button,.tabs button,.book .title,.book .meta,.stat small,.reading-card .info,.group-item .info,.club-card .info{letter-spacing:0}
 .cover .ornament{font-family:Georgia,serif}
+
+/* One unified sage-green reading overview */
+.home-overview{background:#e4e9d9;border:1px solid #d7dfce;border-radius:18px;padding:23px 24px 20px;margin-bottom:28px}
+.home-overview h1{font-size:27px;letter-spacing:-.7px;color:var(--green);margin:0 0 17px}
+.home-overview .home-stats{margin:0;gap:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-overview .home-stats .stat{background:transparent;color:var(--green);border:0;border-radius:0;min-height:78px;padding:8px 10px;gap:10px}
+.home-overview .home-stats .stat+.stat{border-left:1px solid #c8d1bf}
+.home-overview .home-stats .stat small{color:#52634c}
+.home-overview .home-stats .stat .circle{background:#d4dfc9;color:var(--green)}
+.home-overview .home-stats .goal-stat .denominator{color:#52634c}
+.home-overview .home-stats .goal-stat .circle{background:#c2d2b7}
+.home-overview .home-stats .stat:hover{background:#ffffff30}
+@media(max-width:640px){
+.home-overview{padding:17px 8px 14px;margin-bottom:24px;border-radius:15px}
+.home-overview h1{font-size:24px;margin:0 8px 13px}
+.home-overview .home-stats .stat{padding:5px 1px;min-height:79px;gap:3px}
+.home-overview .home-stats .stat .circle{width:24px;height:24px}
+.home-overview .home-stats .stat strong{font-size:21px}
+.home-overview .home-stats .stat small{font-size:12px}
+.home-overview .home-stats .goal-stat .denominator{font-size:11px}
+.home-overview .home-stats .stat .unit{font-size:10px}
+}
+
+.upcoming-list{background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.upcoming-row{display:flex;align-items:center;text-align:left;width:100%;padding:9px 13px;gap:13px;min-height:55px;font-family:var(--ridi)}
+.upcoming-row+.upcoming-row{border-top:1px solid var(--line)}
+.event-date{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:54px;color:var(--green);border-right:1px solid var(--line);padding-right:10px}
+.event-date strong{font-size:16px;line-height:1.25;font-family:Georgia,serif}
+.event-date small{font-size:11px}
+.event-info{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.event-info strong{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.event-info small{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.upcoming-row>.icon{width:17px;height:17px;color:var(--muted);flex-shrink:0}
+.cover-upload{display:flex;align-items:center;gap:14px;padding:10px;border:1px dashed #d8d9cf;border-radius:11px;background:#f8f6ee}
+.upload-preview{width:62px;height:89px;display:grid;place-items:center;background:#e6e9dc;overflow:hidden;border-radius:5px;flex-shrink:0;color:var(--sage)}
+.upload-preview img{width:100%;height:100%;object-fit:contain}
+.upload-actions{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.form-card .upload-label{margin:0;cursor:pointer;padding:8px 12px;min-height:34px}
+.upload-label input{display:none}
+.upload-actions .link{padding:3px 0;font-size:13px}
+.upload-actions small{font-size:12px}
+.cover img{object-fit:contain;background:#f1eee6}
+
+[hidden]{display:none!important}
+.search-panel{margin-top:18px}
+.search-tabs{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:14px}
+.search-tabs label{white-space:nowrap;color:var(--muted)}
+.search-tabs select{width:auto;flex:1}
+.lookup-row{display:flex;gap:7px;margin-bottom:12px}
+.lookup-row input{flex:1;min-width:0}
+.lookup-row .primary{flex-shrink:0}
+.manual-link{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--green);min-height:44px;margin:10px 0 2px;font-weight:600;font-family:var(--ridi)}
+.lookup-message{font-size:14px;line-height:1.6;color:var(--muted);padding:14px 3px;text-align:center}
+.lookup-list{border:1px solid var(--line);background:var(--paper);border-radius:11px;overflow:hidden;max-height:340px;overflow-y:auto}
+.lookup-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 9px;font-family:var(--ridi)}
+.lookup-item+.lookup-item{border-top:1px solid var(--line)}
+.lookup-cover{position:relative;width:41px;height:59px;display:grid;place-items:center;overflow:hidden;background:#e2e8d8;color:var(--sage);border-radius:3px;flex-shrink:0}
+.lookup-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#ebe8de;z-index:1}
+.lookup-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.lookup-info strong{font-size:15px;line-height:1.4}
+.lookup-info small{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.lookup-source{font-size:12px;color:var(--muted);margin:7px 2px}
+.group-item{padding:8px 10px;gap:10px}
+.group-item .cover{width:43px;max-width:43px;margin:0;box-shadow:2px 3px 0 #ddd6c8}
+.group-item .secondary{font-size:12px;padding:7px 11px;min-height:34px;font-family:var(--ridi)}
+.group-item .info h3{font-size:16px;line-height:1.4}
+.group-item .info small{font-size:13px;line-height:1.4}
+.group-list{gap:7px}
 </style>
 </head>
 <body>
@@ -232,13 +300,7 @@ const colors=['#50684c','#b17e65','#697f91','#a88e58','#66596b','#8d9271','#9a5f
 const symbols=['❧','✦','✿','◇','✴','❦'];
 const statusNames={todo:'읽을 책',reading:'읽는 중',done:'읽은 책'};
 
-const seed=()=>({demo:true,goals:{[currentYear]:30},clubs:[{id:'c1',name:'인문고전 연구모임',year:currentYear+1},{id:'c2',name:'고여세 독서모임',year:currentYear+1}],books:[
-{id:'b1',title:'도미니언',author:'톰 홀랜드',status:'reading',pages:500,page:120,color:0,links:[],rating:0},
-{id:'b2',title:'순전한 기독교',author:'C. S. 루이스',status:'todo',color:1,links:[{club:'c1',date:(currentYear+1)+'-01-15'}],rating:0},
-{id:'b3',title:'데미안',author:'헤르만 헤세',status:'todo',color:2,links:[{club:'c2',date:(currentYear+1)+'-02-12'}],rating:0},
-{id:'b4',title:'오만과 편견',author:'제인 오스틴',status:'todo',color:3,links:[],rating:0},
-{id:'b5',title:'나니아 연대기',author:'C. S. 루이스',status:'done',doneDate:currentYear+'-12-10',color:4,links:[],rating:5},
-{id:'b6',title:'어린 왕자',author:'생텍쥐페리',status:'done',doneDate:currentYear+'-11-18',color:5,links:[],rating:4}]});
+const seed=()=>({demo:false,goals:{[currentYear]:30},clubs:[],books:[]});
 
 function loadData(){
   try{
@@ -251,10 +313,10 @@ function loadData(){
   return seed();
 }
 let data=loadData();
-let tab='home',filter='todo',search='',listMode=false,year=currentYear,activeClub=null,clubFilter='',rating=0;
+let tab='home',filter='todo',search='',listMode=false,year=currentYear,activeClub=null,clubFilter='',rating=0,coverDraft='',coverToken=0,coverLoading=false,bookSearchToken=0,bookSearchResults=[];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeCover=x=>/^https?:\/\//i.test(x||'')?esc(x):'';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.')}};
+const safeCover=x=>((/^https?:\/\//i.test(x||'')||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x||''))?esc(x):'');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){toast('저장 공간이 부족해요. 표지를 줄이거나 백업 후 정리해 주세요.');return false}};
 const count=s=>data.books.filter(b=>b.status===s).length;
 const completed=y=>data.books.filter(b=>b.status==='done'&&String(b.doneDate||'').startsWith(String(y)));
 const goal=y=>Number(data.goals[y]||30);
@@ -283,12 +345,12 @@ function render(){
 
 function home(){
   let n=completed(currentYear).length,g=goal(currentYear),r=data.books.filter(b=>b.status==='reading'),t=data.books.filter(b=>b.status==='todo');
-  let upcoming=data.books.flatMap(b=>(b.links||[]).filter(l=>l.date&&l.date>=today()&&data.clubs.some(c=>c.id===l.club)).map(l=>({b,l,c:data.clubs.find(c=>c.id===l.club)}))).sort((a,b)=>a.l.date.localeCompare(b.l.date))[0];
+  let upcoming=data.books.flatMap(b=>(b.links||[]).filter(l=>l.date&&l.date>=today()&&data.clubs.some(c=>c.id===l.club)).map(l=>({b,l,c:data.clubs.find(c=>c.id===l.club)}))).sort((a,b)=>a.l.date.localeCompare(b.l.date)).slice(0,4);
   return (data.demo?'<div class="notice">사용 방법을 살펴볼 수 있는 예시 책장이에요.<button class="link" onclick="clearDemo()">빈 책장 시작</button></div>':'')
-  +'<div class="intro"><div><h1>나의 독서 생활</h1></div></div>'
+  +'<section class="home-overview"><h1>나의 독서 생활</h1>'
   +'<div class="stats home-stats"><button class="stat goal-stat" onclick="go(\'goal\')" aria-label="올해 독서 목표 '+n+' / '+g+'권"><span class="circle">'+ico('target')+'</span><div><small>올해 목표</small><strong>'+n+'<span class="denominator"> / '+g+'</span><span class="unit">권</span></strong></div></button>'
-  +[['done','check'],['todo','bookmark'],['reading','book']].map(([s,i])=>'<button class="stat" onclick="shelfGo(\''+s+'\')"><span class="circle">'+ico(i)+'</span><div><small>'+statusNames[s]+'</small><strong>'+count(s)+'<span class="unit">권</span></strong></div></button>').join('')+'</div>'
-  +section('다가오는 독서모임','go(\'clubs\')',upcoming?'<button class="club-card" onclick="openClub(\''+upcoming.c.id+'\')"><span class="club-icon">'+ico('calendar')+'</span><div class="info"><h3>'+esc(upcoming.c.name)+'</h3><div>'+esc(upcoming.b.title)+'</div><small>'+esc(upcoming.l.date)+'</small></div>'+ico('chevron')+'</button>':empty('예정된 독서모임 일정이 없어요.','go(\'clubs\')','모임 보기'))
+  +[['done','check'],['todo','bookmark'],['reading','book']].map(([s,i])=>'<button class="stat" onclick="shelfGo(\''+s+'\')"><span class="circle">'+ico(i)+'</span><div><small>'+statusNames[s]+'</small><strong>'+count(s)+'<span class="unit">권</span></strong></div></button>').join('')+'</div></section>'
+  +section('다가오는 독서모임','go(\'clubs\')',upcoming.length?'<div class="upcoming-list">'+upcoming.map(({b,l,c})=>'<button class="upcoming-row" onclick="openClub(\''+c.id+'\')"><span class="event-date"><strong>'+esc(l.date.slice(5).replace('-','.'))+'</strong><small>'+esc(l.date.slice(0,4))+'년</small></span><span class="event-info"><strong>'+esc(b.title)+'</strong><small>'+esc(c.name)+'</small></span>'+ico('chevron')+'</button>').join('')+'</div>':empty('예정된 독서모임 일정이 없어요.','go(\'clubs\')','모임 보기'))
   +section('읽기를 기다리는 책','shelfGo(\'todo\')',t.length?'<div class="shelf home-waiting">'+t.slice(0,6).map(bookCard).join('')+'</div>':empty('읽고 싶은 책을 책장에 담아 보세요.','addBook()','책 등록'))
   +section('지금 읽고 있는 책','shelfGo(\'reading\')',r.length?'<div class="reading">'+r.slice(0,2).map(readingCard).join('')+'</div>':empty('지금 읽는 책이 없어요.','addBook()','책 등록'));
 }
@@ -339,7 +401,7 @@ function modal(title,html){
   document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
   const d=document.getElementById('dialog');d.scrollTop=0;
 }
-function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+function closeModal(){bookSearchToken++;coverToken++;coverLoading=false;document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2400)}
 function field(label,name,value='',type='text',extra=''){return '<label for="'+name+'">'+label+'</label><input id="'+name+'" name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'>'}
 function area(label,name,value=''){return '<label for="'+name+'">'+label+'</label><textarea id="'+name+'" name="'+name+'">'+esc(value)+'</textarea>'}
@@ -347,35 +409,87 @@ function addBook(club=''){bookForm(null,club)}
 function editBook(id){let b=data.books.find(b=>b.id===id);if(b)bookForm(b)}
 
 function bookForm(b,club=''){
-  rating=b?.rating||0;const links=b?.links||[];const status=b?.status||'todo';
+  rating=b?.rating||0;coverDraft=b?.cover||'';coverToken++;coverLoading=false;bookSearchToken++;bookSearchResults=[];
+  const links=b?.links||[];const status=b?.status||'todo';
   modal(b?'책 기록':'새로운 책 등록',
     (b?'<div class="detail-head">'+cover(b)+'<div><h2>'+esc(b.title)+'</h2><small>'+esc(b.author)+'</small></div></div>':'')
-    +'<form class="form-card" onsubmit="saveBook(event,\''+(b?.id||'')+'\')">'
+    +(b?'':bookSearchPanel())
+    +'<form id="bookEntryForm" class="form-card" '+(b?'':'hidden')+' onsubmit="saveBook(event,\''+(b?.id||'')+'\')">'
     +field('책 제목 *','title',b?.title||'','text','required placeholder="책 제목" autocomplete="off"')
     +field('저자','author',b?.author||'','text','placeholder="선택 입력" autocomplete="off"')
+    +field('출판사','publisher',b?.publisher||'','text','placeholder="선택 입력" autocomplete="off"')
+    +field('ISBN','isbn',b?.isbn||'','text','placeholder="10자리 또는 13자리" inputmode="numeric"')
+    +coverField()
     +'<label for="status">독서 상태</label><select name="status" id="status" onchange="toggleDone(this.value)">'+Object.entries(statusNames).map(([s,l])=>'<option value="'+s+'" '+(status===s?'selected':'')+'>'+l+'</option>').join('')+'</select>'
     +'<div id="doneFields" '+(status==='done'?'':'hidden')+'>'+field('완독일','doneDate',b?.doneDate||today(),'date')+'</div>'
     +'<details '+(b?'open':'')+' style="margin-top:19px"><summary style="cursor:pointer;color:var(--sage);font-weight:600">추가 기록 (선택)</summary>'
     +field('전체 페이지','pages',b?.pages||'','number','min="0" inputmode="numeric"')
     +field('읽은 페이지','page',b?.page||'','number','min="0" inputmode="numeric"')
-    +field('책 표지 이미지 URL','cover',b?.cover||'','url','placeholder="https://..."')
     +'<label>별점</label><div id="rating" class="rating">'+stars(rating)+'</div>'
     +area('감상 또는 기억하고 싶은 문장','note',b?.note||'')
     +'</details><label>독서모임 연결 (선택)</label>'
     +(data.clubs.length?data.clubs.map(c=>'<label class="check"><input type="checkbox" name="clubs" value="'+c.id+'" '+(links.some(l=>l.club===c.id)||club===c.id?'checked':'')+'> '+esc(c.name)+' · '+esc(c.year)+'년</label>').join(''):'<small>모임 메뉴에서 모임을 먼저 만들어 주세요.</small>')
     +'<div class="form-actions">'+(b?'<button type="button" class="secondary danger" onclick="deleteBook(\''+b.id+'\')">삭제</button>':'')+'<button type="submit" class="primary">책장에 저장</button></div></form>');
 }
+
+function bookSearchPanel(){return '<div id="bookSearchPanel" class="search-panel"><div class="search-tabs"><label for="searchKind">검색 기준</label><select id="searchKind" aria-label="검색 기준"><option value="all">통합 검색</option><option value="title">책 제목</option><option value="author">작가</option><option value="isbn">ISBN</option></select></div><form class="lookup-row" onsubmit="lookupBooks(event)"><input type="search" id="bookQuery" aria-label="제목, 작가, ISBN 입력" placeholder="제목, 작가, ISBN 입력" required maxlength="180"><button class="primary" type="submit">검색</button></form><div id="lookupResults" aria-live="polite"></div><button class="manual-link" type="button" onclick="manualBook()">직접 등록 · 표지 사진 추가</button></div>'}
+function setLookupMsg(message){const el=document.getElementById('lookupResults');if(el)el.innerHTML='<p class="lookup-message">'+esc(message)+'</p>'}
+function normalizeISBN(value){return String(value||'').toUpperCase().replace(/[\s-]/g,'')}
+function isISBN(value){return /^(?:\d{9}[0-9X]|\d{13})$/.test(normalizeISBN(value))}
+function coverURL(id){return Number.isInteger(Number(id))&&Number(id)>0?'https://covers.openlibrary.org/b/id/'+Number(id)+'-M.jpg?default=false':''}
+function toHttps(value){return typeof value==='string'&&/^https?:\/\//i.test(value)?value.replace(/^http:/i,'https:'):''}
+function normalizeBook(doc){
+  const edition=doc.editions?.docs?.[0]||null;
+  const isbn=edition?.isbn?.find(x=>normalizeISBN(x).length===13)||edition?.isbn?.[0]||'';
+  return {title:String(edition?.title||doc.title||''),author:(doc.author_name||[]).join(', '),publisher:edition?.publisher?.[0]||'',isbn:normalizeISBN(isbn),pages:0,cover:coverURL(edition?.cover_i||doc.cover_i),year:edition?.publish_date?.[0]||doc.first_publish_year||'',source:'Open Library',edition:!!edition}
+}
+function normalizeISBNBook(book,isbn){return {title:String(book.title||''),author:(book.authors||[]).map(a=>a.name).filter(Boolean).join(', '),publisher:(book.publishers||[]).map(p=>p.name).join(', '),isbn,pages:Number(book.number_of_pages)||0,cover:toHttps(book.cover?.medium||book.cover?.large||book.cover?.small),year:book.publish_date||'',source:'Open Library',edition:true}}
+async function fetchCatalog(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),14000);try{const res=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});if(!res.ok)throw Error('catalog '+res.status);return await res.json()}finally{clearTimeout(timer)}}
+async function lookupBooks(e){
+  e.preventDefault();const q=document.getElementById('bookQuery').value.trim(),kind=document.getElementById('searchKind').value;if(!q)return;
+  const token=++bookSearchToken;bookSearchResults=[];setLookupMsg('도서 검색 중…');
+  const isbnSearch=kind==='isbn'||(kind==='all'&&isISBN(q));
+  try{
+    let results=[];
+    if(isbnSearch){
+      const isbn=normalizeISBN(q);if(!isISBN(isbn)){setLookupMsg('ISBN은 10자리 또는 13자리로 입력해 주세요.');return}
+      const url='https://openlibrary.org/api/books?'+new URLSearchParams({bibkeys:'ISBN:'+isbn,jscmd:'data',format:'json'});
+      const result=await fetchCatalog(url);const b=result['ISBN:'+isbn];if(b)results=[normalizeISBNBook(b,isbn)];
+    }else{
+      const params=new URLSearchParams({limit:'12',fields:'key,title,author_name,cover_i,first_publish_year,editions,editions.key,editions.title,editions.isbn,editions.cover_i,editions.publisher,editions.publish_date'});
+      if(kind==='title')params.set('title',q);else if(kind==='author')params.set('author',q);else params.set('q',q);
+      if(/[가-힣]/.test(q))params.set('lang','ko');
+      const result=await fetchCatalog('https://openlibrary.org/search.json?'+params);results=(result.docs||[]).map(normalizeBook).filter(b=>b.title);
+    }
+    if(token!==bookSearchToken||!document.getElementById('lookupResults'))return;
+    bookSearchResults=results;
+    if(!results.length){setLookupMsg('검색 결과가 없어요. 국내 도서는 일부 검색되지 않을 수 있어요. 직접 등록해 주세요.');return}
+    document.getElementById('lookupResults').innerHTML='<div class="lookup-list">'+results.map((b,i)=>'<button type="button" class="lookup-item" onclick="selectCatalogBook('+i+')"><span class="lookup-cover">'+(safeCover(b.cover)?'<img src="'+safeCover(b.cover)+'" alt="" loading="lazy" onerror="this.remove()">':'')+ico('book')+'</span><span class="lookup-info"><strong>'+esc(b.title)+'</strong><small>'+esc(b.author||'저자 미상')+'</small><small>'+esc([b.publisher,b.year,b.isbn?'ISBN '+b.isbn:''].filter(Boolean).join(' · '))+'</small></span>'+ico('plus')+'</button>').join('')+'</div><p class="lookup-source">출처: Open Library · 판본과 표지를 확인해 주세요.</p>';
+  }catch(err){if(token===bookSearchToken)setLookupMsg('검색 서비스에 연결할 수 없어요. 잠시 후 다시 시도하거나 직접 등록해 주세요.')}
+}
+function showBookEntry(){document.getElementById('bookEntryForm').hidden=false;document.getElementById('bookSearchPanel').hidden=true;bookSearchToken++;document.getElementById('dialog').scrollTop=0}
+function manualBook(){const q=document.getElementById('bookQuery').value.trim(),kind=document.getElementById('searchKind').value;showBookEntry();if(q&&isISBN(q))document.getElementById('isbn').value=normalizeISBN(q);else if(q&&kind!=='author'&&kind!=='isbn')document.getElementById('title').value=q;}
+function selectCatalogBook(i){const b=bookSearchResults[i];if(!b)return;showBookEntry();for(const key of ['title','author','publisher','isbn','pages'])document.getElementById(key).value=b[key]||'';coverDraft=b.cover||'';const url=document.getElementById('coverURL');if(url)url.value=coverDraft;refreshCover();toast('도서 정보를 불러왔어요. 확인 후 저장해 주세요.')}
+function coverPreview(){return safeCover(coverDraft)?'<img src="'+safeCover(coverDraft)+'" alt="책 표지 미리보기" onerror="this.replaceWith(document.createTextNode(\'표지 없음\'))">':'<span class="cover-placeholder">'+ico('book')+'</span>'}
+function coverField(){return '<label>책 표지 (선택)</label><div class="cover-upload"><div id="coverPreview" class="upload-preview">'+coverPreview()+'</div><div class="upload-actions"><label class="secondary upload-label">사진 선택<input type="file" accept="image/*" id="coverFile" onchange="loadCover(this)"></label><button type="button" class="link" onclick="removeCover()">표지 제거</button><small>갤러리에서 선택할 수 있어요.</small></div></div><details style="margin-top:8px"><summary class="subtle">이미지 주소로 등록</summary><input type="url" id="coverURL" aria-label="이미지 주소" placeholder="https://..." value="'+esc(/^https?:\/\//i.test(coverDraft)?coverDraft:'')+'" onchange="changeCoverURL(this.value)"></details>'}
+function changeCoverURL(v){coverToken++;coverLoading=false;v=v.trim();if(v&&!/^https?:\/\//i.test(v)){toast('올바른 이미지 주소를 입력해 주세요.');return}if(v)coverDraft=v;else if(/^https?:\/\//i.test(coverDraft))coverDraft='';refreshCover()}
+function refreshCover(){const el=document.getElementById('coverPreview');if(el)el.innerHTML=coverPreview()}
+function removeCover(){coverToken++;coverLoading=false;coverDraft='';const f=document.getElementById('coverFile'),u=document.getElementById('coverURL');if(f)f.value='';if(u)u.value='';refreshCover()}
+function loadCover(input){const file=input.files?.[0];if(!file)return;const token=++coverToken;coverLoading=true;const image=new Image(),url=URL.createObjectURL(file);const cleanup=()=>URL.revokeObjectURL(url);image.onload=()=>{try{if(token!==coverToken)return;const scale=Math.min(1,360/image.naturalWidth,540/image.naturalHeight);const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);coverDraft=canvas.toDataURL('image/jpeg',.74);const u=document.getElementById('coverURL');if(u)u.value='';refreshCover()}catch(e){if(token===coverToken)toast('이 사진을 사용할 수 없어요. JPG나 PNG로 선택해 주세요.')}finally{cleanup();if(token===coverToken)coverLoading=false}};image.onerror=()=>{cleanup();if(token===coverToken){coverLoading=false;toast('사진을 읽을 수 없어요. JPG나 PNG로 선택해 주세요.')}};image.src=url}
+
 function toggleDone(v){document.getElementById('doneFields').hidden=v!=='done'}
 function stars(n){return [1,2,3,4,5].map(i=>'<button type="button" aria-label="'+i+'점" onclick="setRating('+i+')">'+(i<=n?'★':'☆')+'</button>').join('')}
 function setRating(n){rating=rating===n?0:n;document.getElementById('rating').innerHTML=stars(rating)}
 
 function saveBook(e,id){
   e.preventDefault();
+  if(coverLoading){toast('표지를 불러오는 중이에요.');return}
   const f=new FormData(e.target),title=String(f.get('title')||'').trim(),author=String(f.get('author')||'').trim(),status=String(f.get('status')||'todo'),pages=Number(f.get('pages'))||0,page=Number(f.get('page'))||0;
   if(!title)return;
   if(pages&&page>pages){toast('읽은 페이지가 전체 페이지보다 많아요.');return}
   const norm=s=>s.trim().toLowerCase().replace(/\s+/g,'');
-  let dup=data.books.find(b=>b.id!==id&&norm(b.title)===norm(title)&&(!author||!b.author||norm(b.author)===norm(author)));
+  const enteredISBN=String(f.get('isbn')||'').toUpperCase().replace(/[^0-9X]/g,'');
+  let dup=data.books.find(b=>b.id!==id&&((enteredISBN&&String(b.isbn||'').toUpperCase()===enteredISBN)||(norm(b.title)===norm(title)&&(!author||!b.author||norm(b.author)===norm(author)))));
   if(dup){
     if(id){toast('이미 같은 책이 책장에 있어요.');return}
     const selected=f.getAll('clubs');
@@ -383,9 +497,11 @@ function saveBook(e,id){
     save();closeModal();render();toast('기존 책에 모임을 연결했어요.');return;
   }
   let b=data.books.find(b=>b.id===id);const old=b||{};
-  let obj={...old,id:id||uid(),title,author,status,pages,page:status==='done'&&pages?pages:page,doneDate:status==='done'?(f.get('doneDate')||today()):'',cover:String(f.get('cover')||'').trim(),note:String(f.get('note')||''),rating,color:old.color??Math.floor(Math.random()*colors.length),links:f.getAll('clubs').map(c=>old.links?.find(l=>l.club===c)||{club:c})};
-  if(b)Object.assign(b,obj);else data.books.push(obj);
-  save();closeModal();render();toast(status==='done'?'완독 기록을 저장했어요!':'책장에 저장했어요.');
+  let obj={...old,id:id||uid(),title,author,publisher:String(f.get('publisher')||'').trim(),isbn:String(f.get('isbn')||'').toUpperCase().replace(/[^0-9X]/g,''),status,pages,page:status==='done'&&pages?pages:page,doneDate:status==='done'?(f.get('doneDate')||today()):'',cover:coverDraft,note:String(f.get('note')||''),rating,color:old.color??Math.floor(Math.random()*colors.length),links:f.getAll('clubs').map(c=>old.links?.find(l=>l.club===c)||{club:c})};
+  const before=data.books;
+  data.books=b?data.books.map(x=>x.id===id?obj:x):[...data.books,obj];
+  if(!save()){data.books=before;return}
+  closeModal();render();toast(status==='done'?'완독 기록을 저장했어요!':'책장에 저장했어요.');
 }
 
 function deleteBook(id){if(!confirm('이 책과 관련 기록을 삭제할까요?'))return;data.books=data.books.filter(b=>b.id!==id);save();closeModal();render();toast('책을 삭제했어요.')}
@@ -418,7 +534,7 @@ function saveLink(e,bid,cid){
 }
 
 function clearDemo(){
-  if(!confirm('예시 책과 모임을 모두 비우고 새로 시작할까요? 지금까지 추가한 기록도 삭제됩니다.'))return;
+  if(!confirm('책과 모임, 독서 기록을 모두 삭제하고 새로 시작할까요? 이 작업은 되돌릴 수 없어요.'))return;
   data={demo:false,books:[],clubs:[],goals:{[currentYear]:30}};save();closeModal();go('home');toast('새 책장을 시작해요.');
 }
 
