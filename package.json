@@ -1,0 +1,5 @@
+{
+  "name": "salmgalpi",
+  "private": true,
+  "description": "삶,갈피 — 독서 저널 (PWA + Vercel serverless API + Supabase)"
+}

@@ -248,6 +248,36 @@ textarea{min-height:84px;resize:vertical}
 .upload-actions small{font-size:12px}
 .cover img{object-fit:contain;background:#f1eee6}
 
+/* Account / login screen */
+body:not(.authed) .app,body:not(.authed) .nav{display:none}
+body.authed .auth{display:none}
+.auth{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 0%,#e9ecdf 0%,var(--bg) 58%)}
+.auth-card{width:min(100%,430px);background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:34px 28px 26px;box-shadow:0 18px 50px #5e534120}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+.auth-brand .mark{width:48px;height:48px;display:grid;place-items:center;background:var(--green);color:#fff;border-radius:50%;font-size:26px;flex-shrink:0}
+.auth-brand h1{font-size:32px;letter-spacing:-1.4px;line-height:1.15;color:var(--green)}
+.auth-brand small{display:block;font:10px/1.8 Georgia,serif;letter-spacing:2.5px;color:#777a68}
+.auth-lead{text-align:center;color:var(--muted);font-size:14px;line-height:1.65;margin:14px 0 22px;font-family:var(--ridi);word-break:keep-all}
+.auth-tabs{display:flex;background:#eee9dc;border-radius:100px;padding:4px;margin-bottom:20px}
+.auth-tabs button{flex:1;min-height:38px;border-radius:100px;font-weight:600;font-size:14px;color:#7b7b6e;font-family:var(--ridi)}
+.auth-tabs button.active{background:var(--green);color:#fff;box-shadow:0 2px 8px #3d503a30}
+.auth-form label{display:block;font-size:14px;font-weight:600;margin:14px 0 7px}
+.auth-form label:first-child{margin-top:0}
+.auth-form input{width:100%}
+.auth-err{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#f7e6e1;color:#9a4537;font-size:13px;line-height:1.55}
+.auth-submit{width:100%;margin-top:20px;min-height:48px;font-size:15px;font-family:var(--ridi)}
+.auth-submit:disabled{opacity:.6;cursor:default}
+.auth-foot{text-align:center;color:var(--muted);font-size:13px;line-height:1.65;margin-top:16px}
+.auth-foot .link{display:inline;padding:0;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.auth-note{text-align:center;color:#96958a;font-size:12px;line-height:1.6;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.auth-loading{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;color:var(--muted);font-family:var(--ridi)}
+.auth-loading .mark{width:52px;height:52px;display:grid;place-items:center;background:var(--green);color:#fff;border-radius:50%;font-size:28px}
+.settings-account h3{margin-bottom:6px}
+.sync-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sage);margin-top:8px;font-family:var(--ridi)}
+.sync-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#8aa37e}
+.sync-status.err{color:#a15a45}.sync-status.err:before{background:#c8816a}
+.seed-btn{font-size:13px;min-height:38px;padding:8px 12px;line-height:1.4}
+@media(max-width:640px){.auth{padding-left:16px;padding-right:16px}.auth-card{padding:28px 20px 22px}.auth-brand h1{font-size:29px}}
 [hidden]{display:none!important}
 .search-panel{margin-top:18px}
 .search-tabs{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:14px}
@@ -276,6 +306,29 @@ textarea{min-height:84px;resize:vertical}
 </style>
 </head>
 <body>
+<section class="auth" id="authScreen" aria-label="삶,갈피 로그인">
+  <div class="auth-loading" id="authLoading" hidden><span class="mark" aria-hidden="true">❧</span><p>서버에서 기록을 불러오는 중…</p></div>
+  <div class="auth-card" id="authCard">
+    <div class="auth-brand"><span class="mark" aria-hidden="true">❧</span><div><h1>삶,갈피</h1><small>READING JOURNAL</small></div></div>
+    <p class="auth-lead" id="authLead">함께 읽고, 기록하고, 이어 가는 나의 독서 저널</p>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" id="tabLogin" class="active" role="tab" onclick="authMode('login')">로그인</button>
+      <button type="button" id="tabSignup" role="tab" onclick="authMode('signup')">회원가입</button>
+    </div>
+    <form id="authForm" class="auth-form" onsubmit="submitAuth(event)" novalidate>
+      <label for="authUser">아이디</label>
+      <input id="authUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="한글·영문·숫자 2~20자" required>
+      <label for="authPw">비밀번호</label>
+      <input id="authPw" name="password" type="password" autocomplete="current-password" placeholder="4자 이상" required>
+      <label for="authPw2" id="authPw2Label" hidden>비밀번호 확인</label>
+      <input id="authPw2" name="password2" type="password" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력" hidden>
+      <p id="authErr" class="auth-err" role="alert" hidden></p>
+      <button type="submit" class="primary auth-submit" id="authSubmit">로그인</button>
+    </form>
+    <p class="auth-foot" id="authFoot">처음이면 <button type="button" class="link" onclick="authMode('signup')">회원가입</button> — 가입하면 2027 독서모임 일정(4개 모임 · 49회)이 자동으로 들어가요.</p>
+    <p class="auth-note">어느 기기에서 로그인해도 같은 책장이 열려요. 직접 만든 아이디·비밀번호로만 들어올 수 있어요.</p>
+  </div>
+</section>
 <div class="app">
 <header class="header">
   <button class="brand" onclick="go('home')" aria-label="삶,갈피 홈"><span class="mark" aria-hidden="true">❧</span><span>삶,갈피<small>READING JOURNAL</small></span></button>
@@ -291,6 +344,10 @@ textarea{min-height:84px;resize:vertical}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const KEY='reading-seasons-v1';
+const TOKEN_KEY='sg_token_v1',OWNER_KEY='sg_owner_v1',MERGE_SEEN='sg_merge_ok_v1_';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const icons={home:'<path d="M3 10 12 3l9 7v10H5V10"/><path d="M9 20v-7h6v7"/>',book:'<path d="M4 5h7a3 3 0 0 1 1 2 3 3 0 0 1 1-2h7v14h-7a3 3 0 0 0-1 2 3 3 0 0 0-1-2H4z"/><path d="M12 7v14"/>',plus:'<path d="M12 5v14M5 12h14"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v2"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M10 3h4l1 3 3 1 2-1 2 4-2 2 1 3 1 2-3 3-3-1-2 2h-4l-1-3-3-1-2 1-2-4 2-2-1-3-1-2 3-3 3 1z"/>',chevron:'<path d="m9 5 7 7-7 7"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>'};
 const ico=n=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -302,21 +359,26 @@ const statusNames={todo:'읽을 책',reading:'읽는 중',done:'읽은 책'};
 
 const seed=()=>({demo:false,goals:{[currentYear]:30},clubs:[],books:[]});
 
-function loadData(){
-  try{
-    const d=JSON.parse(localStorage.getItem(KEY));
-    if(d&&typeof d==='object'&&Array.isArray(d.books)&&Array.isArray(d.clubs)&&d.goals&&typeof d.goals==='object'){
-      d.books.forEach(b=>{b.links=b.links||[];b.color=Number(b.color)||0});
-      return d;
-    }
-  }catch(e){}
-  return seed();
+function normalizeData(d){
+  if(d&&typeof d==='object'&&Array.isArray(d.books)&&Array.isArray(d.clubs)&&d.goals&&typeof d.goals==='object'){
+    d.books.forEach(b=>{b.links=Array.isArray(b.links)?b.links:[];b.color=Number(b.color)||0});
+    return d;
+  }
+  return null;
 }
+function loadLocalRaw(){
+  const raw=lsGet(KEY);if(!raw)return null;
+  try{const d=normalizeData(JSON.parse(raw));return d?{raw,d}:null}catch(e){return null}
+}
+function loadData(){const l=loadLocalRaw();return l?l.d:seed()}
 let data=loadData();
+let token=lsGet(TOKEN_KEY)||'',username='',serverStamp='';
+let syncTimer=null,syncBusy=false,syncDirty=false,syncState='saved';
+let pendingLocalMerge=null,authModeNow='login',authBusy=false;
 let tab='home',filter='todo',search='',listMode=false,year=currentYear,activeClub=null,clubFilter='',rating=0,coverDraft='',coverToken=0,coverLoading=false,bookSearchToken=0,bookSearchResults=[];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeCover=x=>((/^https?:\/\//i.test(x||'')||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x||''))?esc(x):'');
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){toast('저장 공간이 부족해요. 표지를 줄이거나 백업 후 정리해 주세요.');return false}};
+const safeCover=x=>((/^https?:\/\//i.test(x||'')||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x||'')||/^covers\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(x||''))?esc(x):'');
+const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){ok=false;toast('저장 공간이 부족해요. 표지를 줄이거나 백업 후 정리해 주세요.');}if(ok&&token)scheduleSync();return ok};
 const count=s=>data.books.filter(b=>b.status===s).length;
 const completed=y=>data.books.filter(b=>b.status==='done'&&String(b.doneDate||'').startsWith(String(y)));
 const goal=y=>Number(data.goals[y]||30);
@@ -539,7 +601,11 @@ function clearDemo(){
 }
 
 function settings(){
-  modal('설정','<div class="form-card"><h3>내 독서 기록</h3><p class="subtle" style="margin:10px 0">이 기기의 브라우저에 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업해 주세요.</p><div class="stacked"><button class="secondary" onclick="exportData()">기록 백업 다운로드</button><label class="secondary" style="text-align:center;cursor:pointer;margin:0">백업 파일 불러오기<input type="file" accept="application/json,.json" style="display:none" onchange="importData(this)"></label><button class="secondary danger" onclick="clearDemo()">책장 전체 비우기</button></div></div>');
+  modal('설정',
+    '<div class="form-card settings-account"><h3>내 계정</h3><p class="subtle" style="margin:8px 0 0"><b style="color:var(--green);font-size:16px">'+esc(username||'')+'</b> 님으로 로그인 중이에요. 아이폰·아이패드·PC 어디서 로그인해도 같은 책장이 열려요.</p><div id="syncStatus" class="sync-status'+(syncState==='offline'||syncState==='error'||syncState==='toolarge'?' err':'')+'">'+esc(syncText())+'</div></div>'
+    +'<div class="form-card"><h3>내 독서 기록</h3><p class="subtle" style="margin:10px 0">기록은 서버에 자동 저장되고 이 기기에도 함께 남아요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업해 주세요.</p><div class="stacked"><button class="secondary" onclick="exportData()">기록 백업 다운로드</button><label class="secondary" style="text-align:center;cursor:pointer;margin:0">백업 파일 불러오기<input type="file" accept="application/json,.json" style="display:none" onchange="importData(this)"></label><button class="secondary seed-btn" onclick="loadSeed()">2027 독서모임 일정 불러오기(4개 모임 · 49회)</button><small class="subtle" style="text-align:center">빠진 일정만 더하고, 기존 책·기록은 그대로 둬요.</small><button class="secondary danger" onclick="clearDemo()">책장 전체 비우기</button></div></div>'
+    +'<div class="form-card"><h3>비밀번호 변경</h3><form onsubmit="changePassword(event)">'+field('현재 비밀번호','curPw','','password','autocomplete="current-password"')+field('새 비밀번호 (4자 이상)','newPw','','password','autocomplete="new-password"')+field('새 비밀번호 확인','newPw2','','password','autocomplete="new-password"')+'<div class="form-actions"><button class="primary">비밀번호 변경</button></div></form></div>'
+    +'<div class="form-card"><button class="secondary" style="width:100%" onclick="logout()">로그아웃</button></div>');
 }
 function exportData(){
   let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='salmgalpi-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -556,8 +622,216 @@ async function importData(i){
   i.value='';
 }
 
+/* ---- 서버 동기화 · 로그인 ---- */
+function syncText(){
+  if(syncState==='offline')return '오프라인 · 이 기기에만 저장돼 있어요';
+  if(syncState==='error')return '서버에 저장하지 못했어요 · 다시 시도할게요';
+  if(syncState==='toolarge')return '서버 저장 용량을 넘었어요 · 표지를 줄여 주세요';
+  if(syncBusy||syncTimer||syncDirty)return '서버에 저장하는 중…';
+  return '서버와 동기화됨';
+}
+function updateSyncEl(){const el=document.getElementById('syncStatus');if(el){el.textContent=syncText();el.className='sync-status'+(syncState==='offline'||syncState==='error'||syncState==='toolarge'?' err':'')}}
+function scheduleSync(delay){
+  if(!token)return;
+  syncDirty=true;
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{syncTimer=null;flushSync()},delay==null?350:delay);
+  updateSyncEl();
+}
+async function flushSync(){
+  if(!token||syncBusy)return;
+  syncBusy=true;syncDirty=false;
+  if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
+  updateSyncEl();
+  try{
+    const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',token,data})});
+    const j=await r.json().catch(()=>null);
+    if(j&&j.ok){serverStamp=j.updated_at||serverStamp;syncState='saved'}
+    else if(j&&j.code==='unauthorized'){syncBusy=false;updateSyncEl();handleUnauthorized();return}
+    else if(j&&j.code==='too_large'){syncState='toolarge'}
+    else {syncState='error';syncDirty=true}
+  }catch(e){syncState='offline';syncDirty=true}
+  syncBusy=false;updateSyncEl();
+  if(syncDirty&&!syncTimer)scheduleSync(syncState==='offline'?8000:3000);
+}
+async function pullServerState(){
+  if(!token||syncBusy||syncTimer||syncDirty)return;
+  try{
+    const r=await fetch('/api/state',{method:'GET',headers:{'Authorization':'Bearer '+token},cache:'no-store'});
+    const j=await r.json().catch(()=>null);
+    if(!j)return;
+    if(!j.ok){if(j.code==='unauthorized')handleUnauthorized();return}
+    if(j.updated_at===serverStamp)return;
+    const d=normalizeData(j.data);
+    if(d){data=d;lsSet(KEY,JSON.stringify(data));serverStamp=j.updated_at||'';render();toast('최신 기록을 불러왔어요.');}
+  }catch(e){}
+}
+function applyServerState(j){
+  const d=normalizeData(j.data);
+  if(d){data=d;lsSet(KEY,JSON.stringify(data))}
+  serverStamp=j.updated_at||'';
+  if(j.username)username=j.username;
+  render();
+}
+function showAppScreen(){document.body.classList.add('authed');const c=document.getElementById('authCard'),l=document.getElementById('authLoading');if(c)c.hidden=false;if(l)l.hidden=true;updateSyncEl()}
+function showAuthScreen(msg){
+  document.body.classList.remove('authed');
+  const c=document.getElementById('authCard'),l=document.getElementById('authLoading');
+  if(c)c.hidden=false;if(l)l.hidden=true;
+  setAuthError(msg||'');
+}
+function showBootLoading(){document.body.classList.remove('authed');const c=document.getElementById('authCard'),l=document.getElementById('authLoading');if(c)c.hidden=true;if(l)l.hidden=false}
+function handleUnauthorized(){
+  token='';lsDel(TOKEN_KEY);username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;
+  if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
+  document.body.classList.remove('authed');closeModal();authMode('login');showAuthScreen('로그인이 끝났어요. 다시 로그인해 주세요.');
+}
+function authMode(m){
+  authModeNow=m==='signup'?'signup':'login';
+  const su=authModeNow==='signup';
+  document.getElementById('tabLogin').classList.toggle('active',!su);
+  document.getElementById('tabSignup').classList.toggle('active',su);
+  document.getElementById('authPw2').hidden=!su;document.getElementById('authPw2Label').hidden=!su;
+  document.getElementById('authPw2').required=su;
+  document.getElementById('authPw').autocomplete=su?'new-password':'current-password';
+  document.getElementById('authSubmit').textContent=su?'회원가입':'로그인';
+  document.getElementById('authLead').textContent=su?'처음 오셨나요? 나만의 아이디와 비밀번호를 만들면 4개 모임 · 49회 일정이 들어간 책장이 열려요.':'함께 읽고, 기록하고, 이어 가는 나의 독서 저널';
+  document.getElementById('authFoot').innerHTML=su?'이미 계정이 있으면 <button type="button" class="link" onclick="authMode(\'login\')">로그인</button>':'처음이면 <button type="button" class="link" onclick="authMode(\'signup\')">회원가입</button> — 가입하면 2027 독서모임 일정(4개 모임 · 49회)이 자동으로 들어가요.';
+  setAuthError('');document.getElementById('authPw2').value='';
+}
+function setAuthError(msg){const el=document.getElementById('authErr');if(!el)return;if(msg){el.textContent=msg;el.hidden=false}else{el.textContent='';el.hidden=true}}
+function authBusyState(b){authBusy=b;const btn=document.getElementById('authSubmit');if(!btn)return;btn.disabled=b;btn.textContent=b?'잠시만요…':(authModeNow==='signup'?'회원가입':'로그인')}
+function clearAuthFields(){['authUser','authPw','authPw2'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''})}
+async function submitAuth(e){
+  e.preventDefault();if(authBusy)return;
+  const mode=authModeNow;
+  const uname=document.getElementById('authUser').value.trim().toLowerCase();
+  const pw=document.getElementById('authPw').value,pw2=document.getElementById('authPw2').value;
+  if(!uname||!pw){setAuthError('아이디와 비밀번호를 모두 입력해 주세요.');return}
+  if(mode==='signup'){
+    if(!/^[가-힣a-z0-9]{2,20}$/.test(uname)){setAuthError('아이디는 한글·영문·숫자 2~20자로 만들어 주세요.');return}
+    if(pw.length<4){setAuthError('비밀번호는 4자 이상으로 정해 주세요.');return}
+    if(pw!==pw2){setAuthError('비밀번호가 서로 달라요. 다시 확인해 주세요.');return}
+  }
+  setAuthError('');authBusyState(true);
+  try{
+    const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:mode,username:uname,password:pw})});
+    const j=await r.json().catch(()=>null);
+    if(!j||!j.ok){
+      const c=j&&j.code;
+      const msgs={bad_username:'아이디는 한글·영문·숫자 2~20자로 만들어 주세요.',bad_password:'비밀번호는 4자 이상으로 정해 주세요.',username_taken:'이미 쓰고 있는 아이디예요. 다른 아이디로 만들거나 로그인해 주세요.',invalid_credentials:'아이디 또는 비밀번호가 맞지 않아요.',bad_request:'아이디와 비밀번호를 모두 입력해 주세요.'};
+      setAuthError(msgs[c]||'지금 연결이 잘 안 돼요. 잠시 후 다시 시도해 주세요.');authBusyState(false);return;
+    }
+    token=j.token;lsSet(TOKEN_KEY,token);username=j.username||uname;
+    const rawBefore=lsGet(KEY),prevOwner=lsGet(OWNER_KEY);
+    let local=null;if(rawBefore){try{local=normalizeData(JSON.parse(rawBefore))}catch(err){}}
+    const rr=await fetch('/api/state',{method:'GET',headers:{'Authorization':'Bearer '+token},cache:'no-store'});
+    const sj=await rr.json().catch(()=>null);
+    if(!sj||!sj.ok){token='';lsDel(TOKEN_KEY);setAuthError('기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');authBusyState(false);return}
+    clearAuthFields();authBusyState(false);
+    showAppScreen();applyServerState(sj);lsSet(OWNER_KEY,username);
+    if(local&&(local.books.length||local.clubs.length))maybeOfferMerge(local,prevOwner);
+    toast(mode==='signup'?'회원가입 완료! 2027 독서모임 일정이 들어 있어요.':'어서 오세요, '+username+' 님.');
+  }catch(err){setAuthError('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');authBusyState(false)}
+}
+function maybeOfferMerge(local,prevOwner){
+  if(prevOwner&&prevOwner!==username)return;
+  if(lsGet(MERGE_SEEN+username)==='1')return;
+  pendingLocalMerge=local;
+  modal('기기에 있던 기록이 있어요',
+    '<div class="form-card"><p class="subtle" style="font-size:14px;line-height:1.75">이 기기에 예전부터 저장돼 있던 기록이 있어요.<br><b style="color:var(--green)">모임 '+local.clubs.length+'개 · 책 '+local.books.length+'권</b><br>서버 기록에 합칠까요? 같은 모임·책은 중복으로 넣지 않고, 기존 기록은 그대로 둬요.</p>'
+    +'<div class="form-actions stacked" style="flex-direction:column">'
+    +'<button class="primary" style="width:100%" onclick="mergeLocalBackup()">기기 기록 합치기</button>'
+    +'<button class="secondary" style="width:100%" onclick="dismissLocalMerge()">서버 기록 사용</button>'
+    +'</div></div>');
+}
+async function mergeLocalBackup(){
+  if(!pendingLocalMerge){closeModal();return}
+  const btn=document.querySelector('#dialog .primary');if(btn){btn.disabled=true;btn.textContent='합치는 중…'}
+  try{
+    const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'merge',token,data:pendingLocalMerge})});
+    const j=await r.json().catch(()=>null);
+    if(j&&j.ok){
+      data=normalizeData(j.data)||data;lsSet(KEY,JSON.stringify(data));serverStamp=j.updated_at||serverStamp;
+      pendingLocalMerge=null;lsSet(MERGE_SEEN+username,'1');syncState='saved';closeModal();render();
+      const bc=Number(j.added_clubs)||0,bb=Number(j.added_books)||0;
+      toast(bc+bb>0?('기기 기록을 합쳤어요. 모임 '+bc+'개 · 책 '+bb+'권을 더했어요.'):'이미 서버에 모두 있어요. 중복 없이 그대로예요.');
+    }else if(j&&j.code==='unauthorized'){closeModal();handleUnauthorized()}
+    else if(j&&j.code==='too_large'){toast('기록이 너무 커서 합치지 못했어요. 표지를 줄여 주세요.');if(btn){btn.disabled=false;btn.textContent='기기 기록 합치기'}}
+    else{toast('합치지 못했어요. 잠시 후 다시 시도해 주세요.');if(btn){btn.disabled=false;btn.textContent='기기 기록 합치기'}}
+  }catch(err){toast('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');if(btn){btn.disabled=false;btn.textContent='기기 기록 합치기'}}
+}
+function dismissLocalMerge(){pendingLocalMerge=null;lsSet(MERGE_SEEN+username,'1');closeModal();toast('서버 기록을 사용할게요.')}
+async function loadSeed(){
+  if(!token)return;
+  try{
+    const r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'seed_merge',token})});
+    const j=await r.json().catch(()=>null);
+    if(j&&j.ok){
+      data=normalizeData(j.data)||data;lsSet(KEY,JSON.stringify(data));serverStamp=j.updated_at||serverStamp;syncState='saved';updateSyncEl();render();
+      const bc=Number(j.added_clubs)||0,bb=Number(j.added_books)||0;
+      toast(bc+bb>0?('2027 독서모임 일정을 불러왔어요. 모임 '+bc+'개 · 책 '+bb+'권 추가'):'이미 4개 모임 · 49회 일정이 모두 들어 있어요.');
+    }else if(j&&j.code==='unauthorized'){closeModal();handleUnauthorized()}
+    else toast('일정을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }catch(err){toast('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.')}
+}
+async function changePassword(e){
+  e.preventDefault();
+  const cur=document.getElementById('curPw').value,nw=document.getElementById('newPw').value,nw2=document.getElementById('newPw2').value;
+  if(!cur||!nw){toast('현재 비밀번호와 새 비밀번호를 입력해 주세요.');return}
+  if(nw.length<4){toast('새 비밀번호는 4자 이상으로 정해 주세요.');return}
+  if(nw!==nw2){toast('새 비밀번호가 서로 달라요.');return}
+  try{
+    const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'changePassword',token,oldPassword:cur,newPassword:nw})});
+    const j=await r.json().catch(()=>null);
+    if(j&&j.ok){closeModal();toast('비밀번호를 바꿨어요. 다른 기기에서는 다시 로그인해 주세요.');}
+    else if(j&&j.code==='unauthorized'){closeModal();handleUnauthorized()}
+    else if(j&&j.code==='bad_old_password'){toast('현재 비밀번호가 맞지 않아요.');}
+    else if(j&&j.code==='bad_password'){toast('새 비밀번호는 4자 이상으로 정해 주세요.');}
+    else toast('비밀번호를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }catch(err){toast('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.')}
+}
+async function logout(){
+  if(!confirm('로그아웃할까요? 이 기기의 기록은 남아 있어요.'))return;
+  const t=token;
+  if(syncTimer){clearTimeout(syncTimer);syncTimer=null;await flushSync().catch(()=>{})}
+  token='';lsDel(TOKEN_KEY);
+  try{if(t)await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout',token:t})})}catch(e){}
+  username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;syncBusy=false;
+  document.body.classList.remove('authed');closeModal();authMode('login');showAuthScreen('');clearAuthFields();
+  toast('로그아웃했어요.');
+}
+async function boot(){
+  if(!token){showAuthScreen('');return}
+  showBootLoading();
+  const rawBefore=lsGet(KEY),prevOwner=lsGet(OWNER_KEY);
+  try{
+    const r=await fetch('/api/state',{method:'GET',headers:{'Authorization':'Bearer '+token},cache:'no-store'});
+    const j=await r.json().catch(()=>null);
+    if(!j)throw Error('bad');
+    if(!j.ok){if(j.code==='unauthorized'){lsDel(TOKEN_KEY);token='';authMode('login');showAuthScreen('로그인이 만료됐어요. 다시 로그인해 주세요.');return}throw Error('bad')}
+    let local=null;if(rawBefore){try{local=normalizeData(JSON.parse(rawBefore))}catch(err){}}
+    username=j.username||'';showAppScreen();applyServerState(j);lsSet(OWNER_KEY,username);
+    if(local&&(local.books.length||local.clubs.length))maybeOfferMerge(local,prevOwner);
+  }catch(e){
+    const local=loadLocalRaw();
+    if(local){data=local.d;syncState='offline';showAppScreen();render();updateSyncEl();toast('서버에 연결할 수 없어요. 이 기기의 기록으로 이어갈게요.');}
+    else{authMode('login');showAuthScreen('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');}
+  }
+}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('visibilitychange',()=>{
+  if(!token)return;
+  if(document.hidden){if(syncTimer){clearTimeout(syncTimer);syncTimer=null;flushSync()}}
+  else if(syncDirty&&!syncBusy){if(syncTimer){clearTimeout(syncTimer);syncTimer=null}flushSync()}
+  else pullServerState();
+});
+window.addEventListener('focus',()=>{if(token&&!document.hidden){if(syncDirty&&!syncBusy){if(syncTimer){clearTimeout(syncTimer);syncTimer=null}flushSync()}else pullServerState()}});
+window.addEventListener('online',()=>{if(token&&syncDirty)flushSync()});
+window.addEventListener('pagehide',()=>{if(token&&syncTimer){clearTimeout(syncTimer);syncTimer=null;flushSync()}});
 render();
+boot();
 </script>
 </body>
 </html>
