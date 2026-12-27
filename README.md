@@ -7,7 +7,8 @@
 - 배포 주소: https://salmgalpi.vercel.app (Vercel `alicia-bca3` 팀)
 - GitHub 저장소: https://github.com/a56381919-crypto/salmgalpi
 - 저장: **Supabase 서버 자동 동기화 + 이 기기 `localStorage`(`reading-seasons-v1`) 캐시**. 아이폰·아이패드·PC 어디서 로그인해도 같은 책장이 열립니다.
-- 처음 열면 **로그인 화면**이 뜨고, `회원가입`으로 나만의 아이디(한글·영문·숫자 2~20자)·비밀번호(4자 이상)를 만들면 **2027 독서모임 4개 모임 · 49회 일정**(나무 다단계 12 + 한국사 연구모임 12 + Mama Bear Project 24 + 숲티처 모임 1)이 자동으로 들어간 상태로 시작합니다.
+- 처음 열면 **로그인 화면**이 뜨고, `회원가입`으로 나만의 아이디(한글·영문·숫자 2~20자)·비밀번호(4자 이상)를 만들면 **빈 책장(모임 0개 · 책 0권)**으로 시작합니다. 로그인 화면의 가입 안내는 “나만의 독서 기록장을 바로 시작할 수 있어요.”입니다.
+- **2027 독서모임 4개 모임 · 49회 일정**(나무 다단계 12 + 한국사 연구모임 12 + Mama Bear Project 24 + 숲티처 모임 1)은 **`전미경` 계정 전용 개인 일정**입니다. 다른 계정은 가입·조회·병합 어느 경로로도 이 일정을 받지 못하고(`sg_state_merge_seed`가 `forbidden` 반환), 설정의 `2027 독서모임 일정 불러오기` 버튼도 `전미경` 로그인일 때만 보입니다.
 - 이미 이 기기 `localStorage`에 예전 기록이 남아 있으면, 서버 기록을 덮어쓰기 전에 **기기 기록을 서버로 합칠지** 안내합니다. 같은 모임·책(ID·ISBN·제목+저자·같은 모임 같은 날짜 링크)은 중복으로 넣지 않고, 기존 기록(상태·페이지·메모·독서 기록)은 그대로 두며, 비어 있는 서지 정보(저자·출판사·ISBN·표지·쪽수)만 새 값으로 채웁니다.
 - 예전 버전의 예시 책장 데이터가 브라우저에 남아 있으면 상단 안내의 `빈 책장 시작` 으로 비울 수 있습니다.
 
@@ -31,7 +32,7 @@
   - 상태를 `읽은 책` 으로 바꾸면 완독일(기본 오늘)이 기록되고, 전체 페이지가 있을 때 읽은 페이지가 전체 페이지로 맞춰집니다.
   - 저장 공간이 부족하면 저장하지 않고 표지를 줄이거나 백업 후 정리하라는 안내를 보여 줍니다.
 - **모임 상세**: 모임별 책 목록을 날짜 순으로 보여 주고, `기록` 에서 모임 날짜·읽을 분량·발제 질문·제출/참석 여부·나눔 기록·독서 상태를 편집합니다.
-- **설정(⚙)**: 내 계정·동기화 상태, 기록 백업 다운로드(`salmgalpi-backup-YYYY-MM-DD.json`, 서버에도 저장), 백업 파일 불러오기(형식 검증 후 교체·서버에도 저장), **2027 독서모임 일정 불러오기(4개 모임 · 49회)** — 빠진 일정만 기존 책을 건드리지 않고 병합, 책장 전체 비우기, 비밀번호 변경, 로그아웃.
+- **설정(⚙)**: 내 계정·동기화 상태, 기록 백업 다운로드(`salmgalpi-backup-YYYY-MM-DD.json`, 서버에도 저장), 백업 파일 불러오기(형식 검증 후 교체·서버에도 저장), **2027 독서모임 일정 불러오기(4개 모임 · 49회)** (`전미경` 계정에서만 표시) — 빠진 일정만 기존 책을 건드리지 않고 병합, 책장 전체 비우기, 비밀번호 변경, 로그아웃.
 
 ## 글씨체
 
@@ -53,21 +54,21 @@
 - 로그인 화면: `삶,갈피` 오트밀·딥그린 감성의 카드형 화면. `로그인`/`회원가입` 탭, 아이디는 소문자 정규화(`^[가-힣a-z0-9]{2,20}$`), 비밀번호 4자 이상. 로그인은 60일 세션 토큰(서버에는 SHA-256 해시만 저장)으로 유지됩니다.
 - 비밀번호는 Postgres `pgcrypto` bcrypt 해시로만 저장합니다. `설정 → 비밀번호 변경`은 현재 비밀번호를 확인하고 다른 기기 세션은 로그아웃합니다.
 - 기록 구조는 기존 `{demo, goals, clubs, books}` JSON을 그대로 `sg_user_state.data`(jsonb)에 저장합니다. 화면에서 저장(`save()`) 시 350ms 디바운스로 `POST /api/state`에 저장하고, 로그인·새로고침·탭 복귀(`visibilitychange`·`focus`) 시 `GET /api/state`로 최신 상태를 받아옵니다. 오프라인이면 이 기기에 계속 저장하고 연결되면 다시 보냅니다.
-- `2027 독서모임 일정 불러오기` 버튼: 서버에서 기본 일정을 현재 기록에 안전 병합합니다. 같은 모임(id 또는 이름+연도)·책(id·ISBN·제목+저자·같은 모임 같은 날짜 링크)은 중복으로 넣지 않고, 기존 책의 상태·페이지·메모·별점·독서 기록은 덮지 않으며 빈 서지 정보만 채웁니다. 예전 시드 제목 `80일의 세계일주`는 `80일간의 세계일주`로 바로잡습니다.
+- `2027 독서모임 일정 불러오기` 버튼(`전미경` 계정 전용 — 다른 계정이 호출하면 `forbidden`): 서버에서 기본 일정을 현재 기록에 안전 병합합니다. 같은 모임(id 또는 이름+연도)·책(id·ISBN·제목+저자·같은 모임 같은 날짜 링크)은 중복으로 넣지 않고, 기존 책의 상태·페이지·메모·별점·독서 기록은 덮지 않으며 빈 서지 정보만 채웁니다. 예전 시드 제목 `80일의 세계일주`는 `80일간의 세계일주`로 바로잡습니다.
 
 ### API (Vercel Serverless · `api/`)
 
 | 엔드포인트 | 동작 |
 | --- | --- |
-| `POST /api/auth` | `signup`(가입 + 기본 일정 49회 시드) · `login` · `logout` · `me` · `changePassword` |
-| `GET /api/state` | `Authorization: Bearer <token>` — 최신 기록 불러오기(상태 행이 없으면 기본 일정으로 생성) |
-| `POST /api/state` | `{action:'save', token, data}` 저장 · `{action:'merge', token, data}` 기기 기록 안전 병합 · `{action:'seed_merge', token}` 기본 일정 병합 |
+| `POST /api/auth` | `signup`(가입 + **빈 책장** `{demo:false,goals:{},clubs:[],books:[]}`) · `login` · `logout` · `me` · `changePassword` |
+| `GET /api/state` | `Authorization: Bearer <token>` — 최신 기록 불러오기(상태 행이 없으면 빈 책장으로 생성) |
+| `POST /api/state` | `{action:'save', token, data}` 저장 · `{action:'merge', token, data}` 기기 기록 안전 병합(상태 행이 없으면 빈 책장 기준) · `{action:'seed_merge', token}` 기본 일정 병합(**`전미경` 계정 전용**, 다른 계정은 `{ok:false,code:'forbidden'}`) |
 
 - 환경변수(서버에만 존재, 클라이언트 비노출): `SUPABASE_URL`(`https://nwvnwhucpfjuplectnij.supabase.co`), `SUPABASE_SERVICE_ROLE_KEY` — Vercel `salmgalpi` 프로젝트의 production/preview/development에 등록.
-- Supabase 스키마: `supabase/sg-migration-v1.sql`(여러 번 실행해도 안전). 기존 `studies`·`hy_*`·`mt_*` 객체는 건드리지 않습니다.
+- Supabase 스키마: `supabase/sg-migration-v1.sql` · `supabase/sg-migration-v2-empty-signup.sql`(둘 다 여러 번 실행해도 안전). 기존 `studies`·`hy_*`·`mt_*` 객체는 건드리지 않습니다.
   - `sg_users` · `sg_sessions` · `sg_user_state` — RLS 활성화, `anon`/`authenticated` 권한 0, `service_role`만 접근.
-  - RPC(모두 `security definer`, `service_role` 전용): `sg_auth_signup` · `sg_auth_login` · `sg_auth_logout` · `sg_auth_me` · `sg_change_password` · `sg_state_get` · `sg_state_save` · `sg_state_merge` · `sg_state_merge_seed` · 내부 `sg_seed_state` · `sg_merge_state` · `sg_auth_user`.
-- 기본 일정 원본: `supabase/sg-seed-2027.json` (4개 모임 · 49권 — 48회 도서 + `namu12 글쓰기 모임`).
+  - RPC(모두 `security definer`, `service_role` 전용): `sg_auth_signup` · `sg_auth_login` · `sg_auth_logout` · `sg_auth_me` · `sg_change_password` · `sg_state_get` · `sg_state_save` · `sg_state_merge` · `sg_state_merge_seed`(전미경 전용) · 내부 `sg_seed_state` · `sg_empty_state` · `sg_merge_state` · `sg_auth_user`.
+- 기본 일정 원본: `supabase/sg-seed-2027.json` (4개 모임 · 49권 — 48회 도서 + `namu12 글쓰기 모임`). `sg_seed_state()`로 내장되어 있으며 `전미경` 계정 전용입니다.
 
 ### 2027 독서모임 기본 일정 · 표지
 
@@ -94,13 +95,27 @@
 - 스크린샷(`screenshots/`, 저장소에는 미포함): `login.png`, `home.png`, `clubs.png`, `club-namu9.png`, `club-korea2027.png`, `club-mamabear2027.png`, `club-supteacher2027.png`, `merge-prompt.png`, `settings.png`, `home-desktop.png`.
 - 검증 스크립트/리포트: `work/salmgalpi/verify_live.py`, `work/salmgalpi/mirror_server.py`, `work/salmgalpi/verify-live-report.json`, `work/salmgalpi/deploy-sha.json`. 테스트 계정 3개와 데이터는 모두 삭제(종료 시 `sg_users`·`sg_sessions`·`sg_user_state` 0행).
 
+## 검증 기록 (2026-12-27 · 신규가입 빈 책장 전환 · v2)
+
+- 커밋 `beb0c5f` → `main` push, GitHub Vercel 상태 `success`(“Deployment has completed”), 배포 `index.html` SHA-256이 로컬과 일치.
+- 마이그레이션 `supabase/sg-migration-v2-empty-signup.sql` 2회 연속 실행 성공(재실행 안전).
+  - `sg_empty_state()` 추가 · `sg_auth_signup`/`sg_state_get`/`sg_state_merge`(상태 행 없을 때)는 빈 책장 사용 · `sg_state_merge_seed`는 `전미경`이 아니면 `forbidden`.
+  - `sg_empty_state` 포함 모든 `sg_*` 함수: `anon`/`authenticated` 실행 불가, `service_role`만 가능.
+- 실제 배포 API 검증 **21/21 통과**(`work/salmgalpi/verify-v2-api-report.json`) — 임시 계정 가입 `seeded:false`, 상태 `{demo:false,goals:{},clubs:[],books:[]}`(모임 0 · 책 0), `seed_merge` → `{ok:false,code:'forbidden'}`(데이터 미포함), 기기 기록 `merge` → 자기 1모임·1책만 반영(시드 4모임·49책 미유입), 상태 행 삭제 후 `GET` → 빈 책장 재생성, 상태 행 삭제 후 `merge` → 빈 책장 기준, `전미경` 계정 `sg_state_merge_seed` 허용(트랜잭션 안에서만 확인 후 롤백, `added 0/0`, 모임 4개·책 49권).
+- 실제 배포 UI(Chrome, 1280): 로그인 화면에 2027 일정 문구 없음(“나만의 독서 기록장을 바로 시작할 수 있어요.”) · 회원가입 탭 “나만의 아이디와 비밀번호를 만들면 빈 책장이 열려요.” · 임시 계정 가입 → 홈 0 / 30권 · 0권, 모임 0개, 설정에 `2027 독서모임 일정 불러오기` 버튼 없음 · `username === '전미경'` 조건에서 버튼 표시 확인 · 로그아웃 → 로그인 화면 복귀.
+- `전미경` 계정(`c9a0c1e0-6b69-4071-9bc6-4219c7cc6900`) `sg_user_state` 변경 전후 md5 `d8e2014339f585c8de80da214c627261` 동일, `updated_at 2026-12-27 04:51:11 UTC` 그대로, **모임 4개 · 책 49권**.
+- 다른 서비스 테이블 무손상(전후 동일): `studies` 3 · `hy_families` 1 · `hy_sessions` 2 · `hy_planner_state` 1 · `mt_members` 4 · `mt_messages` 190 · `mt_sessions` 12.
+- 임시 테스트 계정 2개(`sgtemptyapi1227`, `sgtemptyui1227`)와 연결 `sg_sessions`·`sg_user_state` 삭제 → `sg_users` 1 · `sg_sessions` 1 · `sg_user_state` 1(`전미경`만).
+- 임시 Supabase PAT(`salmgalpi-emptysignup-temp-1227`) 대시보드에서 삭제 · vault `SUPABASE_PAT` 삭제(0개) · 브라우저 닫음.
+- 산출물: `work/salmgalpi/sg-state-before-v2-2026-12-27.json`, `sg-state-after-v2-2026-12-27.json`, `verify-v2-api-report.json`, `v2-shots/`.
+
 ## 폴더 구성
 
 | 파일 | 내용 |
 | --- | --- |
 | `index.html` | 화면·스타일·스크립트 전체 (단일 파일, 로그인·서버 동기화·Open Library 도서 검색 포함) |
 | `api/` | Vercel Serverless 함수 — `_lib.js`(공용), `auth.js`(계정), `state.js`(기록 동기화·병합) |
-| `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-seed-2027.json`(기본 일정 원본) |
+| `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-migration-v2-empty-signup.sql`(빈 가입 전환 · 시드 전용 차단), `sg-seed-2027.json`(기본 일정 원본) |
 | `covers/` | 2027 독서모임 도서 표지 29장(나무 9 · 한국사 10 · Mama Bear 9 · 숲티처 1) |
 | `manifest.json` | 홈 화면 앱 정보 (이름·아이콘·테마 색) |
 | `icons/` | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`, `favicon.ico` |
