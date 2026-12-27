@@ -2,7 +2,7 @@
  * GET  /api/state  (Authorization: Bearer <token>)                → 최신 기록 불러오기
  * POST /api/state  { action:'save', token, data }                 → 기록 저장
  *                  { action:'merge', token, data }                → 기기 기록을 서버에 안전 병합(기존 우선, 중복 제거)
- *                  { action:'seed_merge', token }                 → 2027 독서모임 3개 모임 · 48회 일정 병합
+ *                  { action:'seed_merge', token }                 → 2027 독서모임 4개 모임 · 49회 일정 병합 (전미경 계정 전용, 다른 계정은 forbidden)
  * 모든 요청은 세션 토큰이 유효할 때만 처리됩니다. */
 'use strict';
 
