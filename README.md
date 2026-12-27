@@ -6,8 +6,10 @@
 
 - 배포 주소: https://salmgalpi.vercel.app (Vercel `alicia-bca3` 팀)
 - GitHub 저장소: https://github.com/a56381919-crypto/salmgalpi
-- 기기 저장: 이 브라우저의 `localStorage` 키 `reading-seasons-v1` 에 자동 저장 (서버 없음)
-- 처음 열면 시안과 같이 **빈 책장**(올해 목표 30권 기본)으로 시작합니다. 예전 버전의 예시 책장 데이터가 브라우저에 남아 있으면 상단 안내의 `빈 책장 시작` 으로 비울 수 있습니다.
+- 저장: **Supabase 서버 자동 동기화 + 이 기기 `localStorage`(`reading-seasons-v1`) 캐시**. 아이폰·아이패드·PC 어디서 로그인해도 같은 책장이 열립니다.
+- 처음 열면 **로그인 화면**이 뜨고, `회원가입`으로 나만의 아이디(한글·영문·숫자 2~20자)·비밀번호(4자 이상)를 만들면 **2027 독서모임 4개 모임 · 49회 일정**(나무 다단계 12 + 한국사 연구모임 12 + Mama Bear Project 24 + 숲티처 모임 1)이 자동으로 들어간 상태로 시작합니다.
+- 이미 이 기기 `localStorage`에 예전 기록이 남아 있으면, 서버 기록을 덮어쓰기 전에 **기기 기록을 서버로 합칠지** 안내합니다. 같은 모임·책(ID·ISBN·제목+저자·같은 모임 같은 날짜 링크)은 중복으로 넣지 않고, 기존 기록(상태·페이지·메모·독서 기록)은 그대로 두며, 비어 있는 서지 정보(저자·출판사·ISBN·표지·쪽수)만 새 값으로 채웁니다.
+- 예전 버전의 예시 책장 데이터가 브라우저에 남아 있으면 상단 안내의 `빈 책장 시작` 으로 비울 수 있습니다.
 
 ## 탭 구성
 
@@ -29,7 +31,7 @@
   - 상태를 `읽은 책` 으로 바꾸면 완독일(기본 오늘)이 기록되고, 전체 페이지가 있을 때 읽은 페이지가 전체 페이지로 맞춰집니다.
   - 저장 공간이 부족하면 저장하지 않고 표지를 줄이거나 백업 후 정리하라는 안내를 보여 줍니다.
 - **모임 상세**: 모임별 책 목록을 날짜 순으로 보여 주고, `기록` 에서 모임 날짜·읽을 분량·발제 질문·제출/참석 여부·나눔 기록·독서 상태를 편집합니다.
-- **설정(⚙)**: 기록 백업 다운로드(`salmgalpi-backup-YYYY-MM-DD.json`), 백업 파일 불러오기(형식 검증 후 교체), 책장 전체 비우기.
+- **설정(⚙)**: 내 계정·동기화 상태, 기록 백업 다운로드(`salmgalpi-backup-YYYY-MM-DD.json`, 서버에도 저장), 백업 파일 불러오기(형식 검증 후 교체·서버에도 저장), **2027 독서모임 일정 불러오기(4개 모임 · 49회)** — 빠진 일정만 기존 책을 건드리지 않고 병합, 책장 전체 비우기, 비밀번호 변경, 로그아웃.
 
 ## 글씨체
 
@@ -46,11 +48,60 @@
 - **Android (Chrome)**: 메뉴 → `홈 화면에 추가`
 - `apple-touch-icon`(180×180), `manifest.json`, `viewport-fit=cover`, 테마 색 `#f7f3e9`, 상단/하단 안전 영역(`env(safe-area-inset-*)`)을 반영했습니다.
 
+## 계정·서버 동기화 (2026-12-27 · Supabase `sg_` 전용)
+
+- 로그인 화면: `삶,갈피` 오트밀·딥그린 감성의 카드형 화면. `로그인`/`회원가입` 탭, 아이디는 소문자 정규화(`^[가-힣a-z0-9]{2,20}$`), 비밀번호 4자 이상. 로그인은 60일 세션 토큰(서버에는 SHA-256 해시만 저장)으로 유지됩니다.
+- 비밀번호는 Postgres `pgcrypto` bcrypt 해시로만 저장합니다. `설정 → 비밀번호 변경`은 현재 비밀번호를 확인하고 다른 기기 세션은 로그아웃합니다.
+- 기록 구조는 기존 `{demo, goals, clubs, books}` JSON을 그대로 `sg_user_state.data`(jsonb)에 저장합니다. 화면에서 저장(`save()`) 시 350ms 디바운스로 `POST /api/state`에 저장하고, 로그인·새로고침·탭 복귀(`visibilitychange`·`focus`) 시 `GET /api/state`로 최신 상태를 받아옵니다. 오프라인이면 이 기기에 계속 저장하고 연결되면 다시 보냅니다.
+- `2027 독서모임 일정 불러오기` 버튼: 서버에서 기본 일정을 현재 기록에 안전 병합합니다. 같은 모임(id 또는 이름+연도)·책(id·ISBN·제목+저자·같은 모임 같은 날짜 링크)은 중복으로 넣지 않고, 기존 책의 상태·페이지·메모·별점·독서 기록은 덮지 않으며 빈 서지 정보만 채웁니다. 예전 시드 제목 `80일의 세계일주`는 `80일간의 세계일주`로 바로잡습니다.
+
+### API (Vercel Serverless · `api/`)
+
+| 엔드포인트 | 동작 |
+| --- | --- |
+| `POST /api/auth` | `signup`(가입 + 기본 일정 49회 시드) · `login` · `logout` · `me` · `changePassword` |
+| `GET /api/state` | `Authorization: Bearer <token>` — 최신 기록 불러오기(상태 행이 없으면 기본 일정으로 생성) |
+| `POST /api/state` | `{action:'save', token, data}` 저장 · `{action:'merge', token, data}` 기기 기록 안전 병합 · `{action:'seed_merge', token}` 기본 일정 병합 |
+
+- 환경변수(서버에만 존재, 클라이언트 비노출): `SUPABASE_URL`(`https://nwvnwhucpfjuplectnij.supabase.co`), `SUPABASE_SERVICE_ROLE_KEY` — Vercel `salmgalpi` 프로젝트의 production/preview/development에 등록.
+- Supabase 스키마: `supabase/sg-migration-v1.sql`(여러 번 실행해도 안전). 기존 `studies`·`hy_*`·`mt_*` 객체는 건드리지 않습니다.
+  - `sg_users` · `sg_sessions` · `sg_user_state` — RLS 활성화, `anon`/`authenticated` 권한 0, `service_role`만 접근.
+  - RPC(모두 `security definer`, `service_role` 전용): `sg_auth_signup` · `sg_auth_login` · `sg_auth_logout` · `sg_auth_me` · `sg_change_password` · `sg_state_get` · `sg_state_save` · `sg_state_merge` · `sg_state_merge_seed` · 내부 `sg_seed_state` · `sg_merge_state` · `sg_auth_user`.
+- 기본 일정 원본: `supabase/sg-seed-2027.json` (4개 모임 · 49권 — 48회 도서 + `namu12 글쓰기 모임`).
+
+### 2027 독서모임 기본 일정 · 표지
+
+| 모임 | id | 일정 | 표지 |
+| --- | --- | --- | --- |
+| 나무 다단계 모임 (시즌9) | `clubnamu9` | 2027-01-05 ~ 06-22, 12회 (`namu01`~`namu12`, 12회차 `글쓰기 모임`은 도서 아님) | `covers/namu-01.jpg`~`namu-09.jpg` (9권) |
+| 한국사 1년과정 상반기 연구모임 | `clubkorea2027` | 2026-12-29 ~ 2027-06-15, 12회차 (`kor01`~`kor12`) | `covers/kor-01.jpg`~`kor-10.jpg` (10종, 동일 도서 재사용) |
+| Mama Bear Project (2027) | `clubmamabear2027` | 2027-01-22 ~ 12-31, 24회 (`mama01`~`mama24`, 9권) | `covers/mama-01.jpg`~`mama-09.jpg` (9권) |
+| 숲티처 모임 | `clubsupteacher2027` | 2027-01-03, 1회 (`sup01` 습관이 영성이다) | `covers/sup-01.jpg` |
+
+- 모임 상세 카드에는 표지·제목과 함께 **저자 · 출판사 · 쪽수**, 날짜·회차·분량(리더·그룹 포함) 이 표시됩니다.
+- `safeCover()`는 `https://`·`data:image/jpeg;base64,...` 외에 같은 출처 상대경로 `covers/[a-z0-9-]+\.(jpg|jpeg|png|webp)`도 허용합니다(정적 파일이라 초고속 로딩·DB 용량 절약).
+
+## 검증 기록 (2026-12-27)
+
+- Supabase 마이그레이션 2회 실행 모두 성공(재실행 안전). 기존 테이블 무사: `studies` 3 · `hy_families` 1 · `hy_sessions` 2 · `hy_planner_state` 1 · `mt_members` 4 · `mt_messages` 190 · `mt_sessions` 12 (적용 전후 동일).
+- 커밋: `96b0948`(서버 동기화·계정·시드·표지·서지) → `ea5b6a0`(모임 상세 서지 표시·병합 안내 조건) → `2d0dfd6`(상세 줄바꿈·버튼) → `origin/main` push, Vercel 자동 배포 READY 확인.
+- 배포 정적 파일 39개(`index.html`·`manifest.json`·`icons/`·`fonts/`·`covers/`) SHA-256 전부 로컬 저장소와 일치(불일치 0·누락 0).
+- Playwright 검증(배포 미러 + 실제 배포 Vercel 함수 + 실제 Supabase): **126/126 통과**, 콘솔·페이지 오류 0, 4xx/5xx 0.
+  - 빈 기기 회원가입 → 4개 모임 · 49권 자동 시드 → 홈 `다가오는 독서모임` 4개(12.29 → 01.03 → 01.05 → 01.12, 날짜순) → 모임 4개 → 나무 다단계 12회(표지 11장 로드, 저자·출판사·쪽수) → 한국사 12회(표지 12장, 4·8회차 전미경 리더, 7·9회차 B그룹, 10회차 C그룹) → Mama Bear 24회(표지 9종 24장) → 숲티처 1회(표지 1장).
+  - 책 추가/수정 → 서버 반영 → 새로고침 유지, 설정 동기화 상태, 시드 1권 삭제 후 `일정 불러오기`로 복구(중복 0), JSON 내보내기, 로그아웃/재로그인, 비밀번호 변경·새 비번 로그인, 가로 넘침 0(390/1280).
+  - **기기 `localStorage`에 기존 24회 일정이 이미 있는 상태에서 신규 회원가입** → 병합 안내(`모임 2개 · 책 24권`) → `기기 기록 합치기` → **4개 모임 · 49권, id 중복 0, 모임+날짜 링크 중복 0**.
+  - 예전 2개 모임·24권·빈 서지 상태 → `일정 불러오기(4개 모임 · 49회)` → 2개 모임·25권 추가로 49권, 빈 저자·출판사·쪽수·ISBN·표지 채움, `80일간의 세계일주` 제목 교정.
+- 스크린샷(`screenshots/`, 저장소에는 미포함): `login.png`, `home.png`, `clubs.png`, `club-namu9.png`, `club-korea2027.png`, `club-mamabear2027.png`, `club-supteacher2027.png`, `merge-prompt.png`, `settings.png`, `home-desktop.png`.
+- 검증 스크립트/리포트: `work/salmgalpi/verify_live.py`, `work/salmgalpi/mirror_server.py`, `work/salmgalpi/verify-live-report.json`, `work/salmgalpi/deploy-sha.json`. 테스트 계정 3개와 데이터는 모두 삭제(종료 시 `sg_users`·`sg_sessions`·`sg_user_state` 0행).
+
 ## 폴더 구성
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 화면·스타일·스크립트 전체 (단일 파일, Open Library 도서 검색 포함) |
+| `index.html` | 화면·스타일·스크립트 전체 (단일 파일, 로그인·서버 동기화·Open Library 도서 검색 포함) |
+| `api/` | Vercel Serverless 함수 — `_lib.js`(공용), `auth.js`(계정), `state.js`(기록 동기화·병합) |
+| `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-seed-2027.json`(기본 일정 원본) |
+| `covers/` | 2027 독서모임 도서 표지 29장(나무 9 · 한국사 10 · Mama Bear 9 · 숲티처 1) |
 | `manifest.json` | 홈 화면 앱 정보 (이름·아이콘·테마 색) |
 | `icons/` | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`, `favicon.ico` |
 | `fonts/` | `GowunBatang-400.woff2`, `GowunBatang-700.woff2`, `RIDIBatang.woff2` |
