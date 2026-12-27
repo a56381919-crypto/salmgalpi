@@ -301,8 +301,11 @@ body.authed .auth{display:none}
 .group-item .cover{width:43px;max-width:43px;margin:0;box-shadow:2px 3px 0 #ddd6c8}
 .group-item .secondary{font-size:12px;padding:7px 11px;min-height:34px;font-family:var(--ridi)}
 .group-item .info h3{font-size:16px;line-height:1.4}
-.group-item .info small{font-size:13px;line-height:1.4}
-.group-item .info .book-meta{color:#7f8474;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+.group-item .info small{font-size:13px;line-height:1.45;display:block}
+.group-item .info .book-meta{color:#7f8474;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.group-item .info small .nowrap{white-space:nowrap}
+.intro h1{word-break:keep-all}
+.intro>button,.intro>.row{flex-shrink:0;white-space:nowrap}
 .group-list{gap:7px}
 </style>
 </head>
@@ -456,7 +459,7 @@ function clubDetail(){
   let c=data.clubs.find(c=>c.id===activeClub);if(!c)return clubsPage();
   let bs=data.books.filter(b=>b.links?.some(l=>l.club===c.id)).sort((a,b)=>(a.links.find(l=>l.club===c.id).date||'9999').localeCompare(b.links.find(l=>l.club===c.id).date||'9999'));
   return '<button class="link" onclick="go(\'clubs\')">‹ 모든 모임</button><div class="intro"><div><h1>'+esc(c.name)+'</h1><p>'+esc(c.year)+'년 · '+bs.filter(b=>b.status==='done').length+' / '+bs.length+'권 완독</p></div><button class="secondary" onclick="editClub(\''+c.id+'\')">수정</button></div><div class="row spread section-head"><h2>모임 책장</h2><button class="primary" onclick="addBook(\''+c.id+'\')">＋ 책 추가</button></div><div class="group-list">'
-  +(bs.length?bs.map(b=>{let l=b.links.find(l=>l.club===c.id);const meta=[b.author,b.publisher,b.pages?Number(b.pages)+'쪽':''].filter(Boolean).join(' · ');return '<div class="group-item">'+cover(b)+'<button class="info" style="text-align:left" onclick="editLink(\''+b.id+'\',\''+c.id+'\')"><h3>'+esc(b.title)+'</h3>'+(meta?'<small class="book-meta">'+esc(meta)+'</small>':'')+'<small>'+esc(l.date||'일정 미정')+(l.portion?' · '+esc(l.portion):'')+'</small><div class="tag">'+statusNames[b.status]+(l.submitted?' · 질문 제출 ✓':'')+(l.attended?' · 참석 ✓':'')+'</div></button><button class="secondary" onclick="editLink(\''+b.id+'\',\''+c.id+'\')">기록</button></div>'}).join(''):empty('모임 도서를 추가해 보세요.','addBook(\''+c.id+'\')','책 등록'))
+  +(bs.length?bs.map(b=>{let l=b.links.find(l=>l.club===c.id);const meta=[b.author,b.publisher,b.pages?Number(b.pages)+'쪽':''].filter(Boolean).join(' · ');return '<div class="group-item">'+cover(b)+'<button class="info" style="text-align:left" onclick="editLink(\''+b.id+'\',\''+c.id+'\')"><h3>'+esc(b.title)+'</h3>'+(meta?'<small class="book-meta">'+esc(meta)+'</small>':'')+'<small><span class="nowrap">'+esc(l.date||'일정 미정')+'</span>'+(l.portion?' · '+esc(l.portion):'')+'</small><div class="tag">'+statusNames[b.status]+(l.submitted?' · 질문 제출 ✓':'')+(l.attended?' · 참석 ✓':'')+'</div></button><button class="secondary" onclick="editLink(\''+b.id+'\',\''+c.id+'\')">기록</button></div>'}).join(''):empty('모임 도서를 추가해 보세요.','addBook(\''+c.id+'\')','책 등록'))
   +'</div>';
 }
 
