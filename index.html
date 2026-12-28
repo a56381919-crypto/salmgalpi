@@ -131,7 +131,10 @@ textarea{min-height:84px;resize:vertical}
 .bar i{width:100%;max-width:40px;background:#829575;border-radius:4px 4px 0 0;min-height:3px}
 .bar span{font-size:11px;color:var(--muted)}
 .notice{font-size:13px;padding:10px 12px;background:#eee9dc;border-radius:10px;color:#79705d;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.toast{position:fixed;z-index:50;bottom:100px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 20px;border-radius:30px;max-width:90%;text-align:center;box-shadow:0 4px 20px #0002;display:none}
+.toast{position:fixed;z-index:50;bottom:100px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 20px;border-radius:24px;max-width:calc(100% - 32px);width:max-content;text-align:center;box-shadow:0 4px 20px #0002;display:none;align-items:center;gap:12px;line-height:1.45;pointer-events:auto}
+.toast .toast-msg{min-width:0;overflow-wrap:anywhere}
+.toast .toast-action{flex-shrink:0;min-height:34px;padding:8px 14px;border-radius:100px;background:#fff;color:var(--green);font:700 13.5px/1 var(--ridi);letter-spacing:0;white-space:nowrap}
+.toast .toast-action:hover,.toast .toast-action:active{background:#e6ecdf}
 .list{display:grid;gap:10px}
 .list .reading-card{padding:12px}
 .list .cover{width:54px}
@@ -185,12 +188,13 @@ textarea{min-height:84px;resize:vertical}
 .home-stats .goal-stat .circle{background:#ffffff20;color:#fff}
 .home-stats .goal-stat small{color:#f1f4e9}
 .home-stats .goal-stat .denominator{font:15px Georgia,serif;color:#e1eadc}
-.home-waiting{grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}
-.home-waiting .cover{max-width:108px}
-.home-waiting .cover strong{font-size:14px}
-.home-waiting .cover .ornament{font-size:19px}
-.home-waiting .cover small{font-size:9px}
-.home-waiting .title{font-size:14px}
+.home-waiting,.home-recent{grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}
+.home-waiting .cover,.home-recent .cover{max-width:108px}
+.home-waiting .cover strong,.home-recent .cover strong{font-size:14px}
+.home-waiting .cover .ornament,.home-recent .cover .ornament{font-size:19px}
+.home-waiting .cover small,.home-recent .cover small{font-size:9px}
+.home-waiting .title,.home-recent .title{font-size:14px}
+.home-recent{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:640px){
 .home-stats{gap:6px;margin-bottom:25px}
 .home-stats .stat{min-height:99px;flex-direction:column;gap:4px;padding:10px 3px;text-align:center}
@@ -199,13 +203,13 @@ textarea{min-height:84px;resize:vertical}
 .home-stats .stat strong{font-size:22px;margin-top:3px}
 .home-stats .goal-stat .denominator{font-size:13px}
 .home-stats .stat .unit{font-size:11px}
-.home-waiting{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 9px}
-.home-waiting .cover{max-width:78px;margin-bottom:8px}
-.home-waiting .cover strong{font-size:11px}
-.home-waiting .cover .ornament{font-size:14px;margin-bottom:4px}
-.home-waiting .cover small{font-size:8px;margin-top:5px}
-.home-waiting .title{font-size:13px;line-height:1.4}
-.home-waiting .meta{font-size:12px}
+.home-waiting,.home-recent{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 9px}
+.home-waiting .cover,.home-recent .cover{max-width:78px;margin-bottom:8px}
+.home-waiting .cover strong,.home-recent .cover strong{font-size:11px}
+.home-waiting .cover .ornament,.home-recent .cover .ornament{font-size:14px;margin-bottom:4px}
+.home-waiting .cover small,.home-recent .cover small{font-size:8px;margin-top:5px}
+.home-waiting .title,.home-recent .title{font-size:13px;line-height:1.4}
+.home-waiting .meta,.home-recent .meta{font-size:12px}
 }
 .brand,h1,h2,h3{font-family:var(--serif)}
 .book,.book .cover,.book .cover small,.book .title,.book .meta,.reading-card,.reading-card .info h3,.reading-card .cover,.reading-card .cover small,.group-item,.group-item .info h3,.group-item .cover,.club-card,.club-card .info h3,.nav button,.tabs button,.stat small,.link,.controls,.search{font-family:var(--ridi)}
@@ -448,13 +452,15 @@ function home(){
   let t=data.books.filter(b=>b.status==='todo').map((b,i)=>({b,i,d:(b.links||[]).filter(l=>l.date&&l.date>=today()&&data.clubs.some(c=>c.id===l.club)).map(l=>l.date).sort()[0]||'9999-12-31'})).sort((a,b)=>a.d.localeCompare(b.d)||a.i-b.i).map(x=>x.b);
   let upcomingEnd=endOfNextMonth();
   let upcoming=data.books.filter(b=>!isFinishedAndExpired(b)).flatMap(b=>(b.links||[]).filter(l=>l.date&&l.date>=today()&&l.date<=upcomingEnd&&data.clubs.some(c=>c.id===l.club)).map(l=>({b,l,c:data.clubs.find(c=>c.id===l.club)}))).sort((a,b)=>a.l.date.localeCompare(b.l.date));
+  let recentDone=data.books.filter(b=>b.status==='done').map((b,i)=>({b,i,d:b.doneDate||b.endDate||''})).sort((a,z)=>z.d.localeCompare(a.d)||a.i-z.i).map(x=>x.b);
   return (data.demo?'<div class="notice">사용 방법을 살펴볼 수 있는 예시 책장이에요.<button class="link" onclick="clearDemo()">빈 책장 시작</button></div>':'')
   +'<section class="home-overview"><h1>나의 독서 생활</h1>'
   +'<div class="stats home-stats"><button class="stat goal-stat" onclick="go(\'goal\')" aria-label="올해 독서 목표 '+n+' / '+g+'권"><span class="circle">'+ico('target')+'</span><div><small>올해 목표</small><strong>'+n+'<span class="denominator"> / '+g+'</span><span class="unit">권</span></strong></div></button>'
   +[['done','check'],['todo','bookmark'],['reading','book']].map(([s,i])=>'<button class="stat" onclick="shelfGo(\''+s+'\')"><span class="circle">'+ico(i)+'</span><div><small>'+statusNames[s]+'</small><strong>'+count(s)+'<span class="unit">권</span></strong></div></button>').join('')+'</div></section>'
   +section('다가오는 독서모임','go(\'clubs\')',upcoming.length?'<div class="upcoming-list">'+upcoming.map(({b,l,c})=>'<button class="upcoming-row" onclick="openClub(\''+c.id+'\')"><span class="event-date"><strong>'+esc(l.date.slice(5).replace('-','.'))+'</strong><small>'+esc(l.date.slice(0,4))+'년</small></span><span class="event-info"><strong>'+esc(b.title)+'</strong><small>'+esc(c.name)+'</small></span>'+ddayBadge(l.date)+ico('chevron')+'</button>').join('')+'</div>':empty('예정된 독서모임 일정이 없어요.','go(\'clubs\')','모임 보기'))
   +section('지금 읽고 있는 책','shelfGo(\'reading\')',r.length?'<div class="reading">'+r.slice(0,2).map(readingCard).join('')+'</div><div class="reading-more"><button class="secondary" onclick="openClubBookPicker()">＋ 모임 책 선택</button></div>':'<div class="empty">지금 읽는 책이 없어요.<div class="empty-actions"><button class="primary" onclick="addBook()">책 등록</button><button class="secondary" onclick="openClubBookPicker()">모임 책에서 선택</button></div></div>')
-  +section('읽기를 기다리는 책','shelfGo(\'todo\')',t.length?'<div class="shelf home-waiting">'+t.slice(0,6).map(bookCard).join('')+'</div>':empty('읽고 싶은 책을 책장에 담아 보세요.','addBook()','책 등록'));
+  +section('읽기를 기다리는 책','shelfGo(\'todo\')',t.length?'<div class="shelf home-waiting">'+t.slice(0,6).map(bookCard).join('')+'</div>':empty('읽고 싶은 책을 책장에 담아 보세요.','addBook()','책 등록'))
+  +(recentDone.length?section('최근 읽은 책','shelfGo(\'done\')','<div class="shelf home-recent">'+recentDone.slice(0,3).map(bookCard).join('')+'</div>'):'');
 }
 
 function shelf(){
@@ -504,7 +510,15 @@ function modal(title,html){
   const d=document.getElementById('dialog');d.scrollTop=0;
 }
 function closeModal(){bookSearchToken++;coverToken++;coverLoading=false;document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2400)}
+function toast(msg,options={}){
+  const t=document.getElementById('toast');clearTimeout(window.toastTimer);
+  if(options.actionLabel){
+    t.innerHTML='<span class="toast-msg">'+esc(msg)+'</span><button type="button" class="toast-action" id="toastAction">'+esc(options.actionLabel)+'</button>';
+    t.querySelector('.toast-action').onclick=()=>{clearTimeout(window.toastTimer);t.style.display='none';t.innerHTML='';if(options.onAction)options.onAction()};
+  }else{t.textContent=msg}
+  t.style.display=options.actionLabel?'flex':'block';
+  window.toastTimer=setTimeout(()=>{t.style.display='none';if(options.actionLabel)t.innerHTML=''},options.duration||2400);
+}
 function field(label,name,value='',type='text',extra=''){return '<label for="'+name+'">'+label+'</label><input id="'+name+'" name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'>'}
 function area(label,name,value=''){return '<label for="'+name+'">'+label+'</label><textarea id="'+name+'" name="'+name+'">'+esc(value)+'</textarea>'}
 function addBook(club=''){bookForm(null,club)}
@@ -610,11 +624,25 @@ function deleteBook(id){if(!confirm('이 책과 관련 기록을 삭제할까요
 
 function completeReading(id){
   const b=data.books.find(x=>x.id===id);if(!b||b.status!=='reading')return;
+  if(!confirm('『'+b.title+'』을(를) 완독 처리할까요?\n완독하면 읽은 책으로 옮겨져요.'))return;
   const hadDone=Object.prototype.hasOwnProperty.call(b,'doneDate'),prevDone=b.doneDate,hadPage=Object.prototype.hasOwnProperty.call(b,'page'),prevPage=b.page;
   b.status='done';if(!b.doneDate)b.doneDate=today();if(b.pages&&Number(b.pages)>0)b.page=Number(b.pages);
   if(!save()){b.status='reading';if(hadDone)b.doneDate=prevDone;else delete b.doneDate;if(hadPage)b.page=prevPage;else delete b.page;return}
   render();
-  toast('『'+b.title+'』 완독! 읽은 책으로 옮겼어요.');
+  toast('『'+b.title+'』 완독! 읽은 책으로 옮겼어요.',{actionLabel:'되돌리기',duration:6000,onAction:()=>undoCompleteReading(id,{prevStatus:'reading',hadDone,prevDone,hadPage,prevPage})});
+}
+function undoCompleteReading(id,snap){
+  const b=data.books.find(x=>x.id===id);if(!b||b.status!=='done')return;
+  const cur={hadDone:Object.prototype.hasOwnProperty.call(b,'doneDate'),doneDate:b.doneDate,hadPage:Object.prototype.hasOwnProperty.call(b,'page'),page:b.page};
+  b.status=snap.prevStatus||'reading';
+  if(snap.hadDone)b.doneDate=snap.prevDone;else delete b.doneDate;
+  if(snap.hadPage)b.page=snap.prevPage;else delete b.page;
+  if(!save()){
+    b.status='done';if(cur.hadDone)b.doneDate=cur.doneDate;else delete b.doneDate;if(cur.hadPage)b.page=cur.page;else delete b.page;
+    render();toast('되돌리지 못했어요. 잠시 후 다시 시도해 주세요.');return;
+  }
+  render();
+  toast('『'+b.title+'』을(를) 읽는 중으로 되돌렸어요.');
 }
 
 function isFinishedAndExpired(b){
