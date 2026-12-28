@@ -156,6 +156,17 @@
   - 전미경 스냅샷(모두 `todo`)에서도 섹션 순서 유지 · 빈 `reading` 안내(`책 등록` · `모임 책에서 선택`) · `읽기를 기다리는 책` 6권 그대로 · 빈 `reading` 상태 `reading-card` 0개 유지.
 - 스크린샷(390px, `/workspace/browser/`): `salmgalpi-home-done-2026-12-28-390.png`(지금 읽고 있는 책의 `완독` 버튼과 아래 `읽기를 기다리는 책`), `salmgalpi-home-done-2026-12-28-390-full.png`.
 
+## 검증 기록 (2026-12-29 · 완독 확인창 · 되돌리기 · 홈 최근 읽은 책)
+
+- 커밋 `4cdd03b`(완독 확인창·토스트 되돌리기 추가, 홈 최근 읽은 책 3권 섹션 추가) → `main` push. GitHub Vercel 상태 `success`("Deployment has completed"), 배포 `index.html` SHA-256 `80065c4cf6c7ebdfb7bbf8313edfb7cbb4a26b677f483155fd6315b192e11fcf`(93,017 bytes) 이 로컬과 일치.
+- Playwright(`work/salmgalpi/verify_undo.py` 40/40 · `verify_recent.py` 17/17 · `verify_home_reading.py` 36/36 · `verify_upcoming.py` 20/20 · `verify_picker.py` 57/57, 로컬·배포 미러 모두, `/api/state`·`/api/auth` mock — 실제 DB 무접촉, 390px, 콘솔·페이지 오류 0).
+  - 완독 확인창: `✓ 완독` 클릭 → `confirm('『책 제목』을(를) 완독 처리할까요?\n완독하면 읽은 책으로 옮겨져요.')` 1회. 취소 시 상태·localStorage 무변경, `save()`(POST) 없음, 상세 모달 안 열림, 토스트 없음. 확인 시 `status:'done'` · `doneDate`(기존 값 있으면 유지, 없으면 오늘) · `page=pages` · save.
+  - 되돌리기 토스트: `toast(msg,{actionLabel,onAction,duration})` 확장(기존 `toast(msg)` 1인자 그대로 2400ms). 완독 토스트에 `되돌리기` 버튼(6초 유지), 390px에서 문구·버튼 겹침·잘림·가로 넘침 없음, `pointer-events:auto`, 긴 제목 2줄에서도 배치 유지. 클릭 시 `status:'reading'` · 이전 `page`(예: 50, 40, 1199) · 이전 `doneDate`(값 또는 삭제) 정확 복원 · save · 홈 `지금 읽고 있는 책` 즉시 복귀 · `『책 제목』을(를) 읽는 중으로 되돌렸어요.` 토스트. 되돌리기 save 실패 시 `done` 상태로 재복구하고 안내 토스트.
+  - 토스트가 사라진 뒤 기존 경로 유지: `책장 → 읽은 책` → 책 클릭 → 독서 상태 `읽는 중` 저장으로 복구 확인.
+  - 홈 `최근 읽은 책`: `다가오는 독서모임` → `지금 읽고 있는 책` → `읽기를 기다리는 책` → `최근 읽은 책` 순. `done` 책을 `doneDate`(없으면 `endDate`, 둘 다 없으면 맨 뒤) 내림차순·같은 날짜는 배열 순서로 정렬해 최대 3권(3열 1줄, 390px). `isFinishedAndExpired` 숨김 대상(모임 끝난 완독·7일 지난 개인 완독)도 그대로 표시. 카드 클릭 → `책 기록` 상세 모달, `전체 보기` → `책장 → 읽은 책` 탭. 완독 책이 0권이면 섹션 숨김.
+  - 전체 흐름: `지금 읽고 있는 책`에서 `✓ 완독` → 확인 → `최근 읽은 책` 맨 앞 등장(3권 유지) → 토스트 `되돌리기` → `지금 읽고 있는 책` 맨 앞 복귀·`최근 읽은 책` 원래 3권으로 원복.
+- 스크린샷(390px, `/workspace/browser/`): `salmgalpi-undo-toast-2026-12-29-390.png`(완독 직후 `되돌리기` 버튼 토스트), `salmgalpi-undo-toast-long-2026-12-29-390.png`(긴 제목), `salmgalpi-home-recent-2026-12-29-390.png`(읽기를 기다리는 책 + 최근 읽은 책 3권), 같은 이름의 `-full.png`.
+
 ## 폴더 구성
 
 | 파일 | 내용 |
