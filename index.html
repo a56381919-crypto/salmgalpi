@@ -77,7 +77,13 @@ small,.muted{color:var(--muted)}small{font-size:13px}
 .book strong.title{display:block;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
 .book .meta{font-size:12px;color:var(--muted);display:block;margin-top:4px}
 .reading{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.reading-card{border:1px solid var(--line);background:var(--paper);border-radius:14px;display:flex;gap:16px;align-items:center;padding:16px;text-align:left;width:100%}
+.reading-card{border:1px solid var(--line);background:var(--paper);border-radius:14px;display:flex;gap:16px;align-items:center;padding:16px;text-align:left;width:100%;cursor:pointer}
+.reading-card:focus-visible{outline:3px solid #a8bca0;outline-offset:2px}
+.reading-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.reading-top>small{min-width:0}
+.done-btn{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;min-height:30px;padding:4px 11px 4px 8px;border:1px solid #cbd6c2;border-radius:100px;background:#eef1e6;color:var(--green);font:600 12.5px/1 var(--ridi);letter-spacing:0;white-space:nowrap}
+.done-btn .icon{width:14px;height:14px;stroke-width:1.9}
+.done-btn:hover,.done-btn:active{background:var(--green);color:#fff;border-color:var(--green)}
 .reading-card .cover{width:83px;flex-shrink:0;margin:0;box-shadow:3px 4px 0 #d8d2c4}
 .reading-card .cover strong{font-size:12px}.reading-card .cover small{font-size:9px}.reading-card .cover .ornament{font-size:15px;margin-bottom:5px}
 .reading-card .info{flex:1;min-width:0}.reading-card h3{margin:4px 0 6px;font-size:18px}.reading-card .progress{height:5px;margin:12px 0 5px}
@@ -257,6 +263,7 @@ textarea{min-height:84px;resize:vertical}
 .picker-item .lookup-info{gap:3px}
 .picker-item .lookup-info small{color:var(--muted)}
 .picker-when{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.done-tag{display:inline-flex;align-items:center;min-height:20px;padding:3px 8px;border-radius:100px;background:#efe5d5;color:#8a5f3f;font:600 11.5px/1 var(--ridi);letter-spacing:0;white-space:nowrap}
 .picker-item .icon{width:17px;height:17px;color:var(--muted);flex-shrink:0;align-self:center}
 .picker-list .empty{border:0;background:transparent;padding:18px 8px}
 .cover-upload{display:flex;align-items:center;gap:14px;padding:10px;border:1px dashed #d8d9cf;border-radius:11px;background:#f8f6ee}
@@ -417,7 +424,7 @@ const pct=b=>b.status==='done'?100:b.pages>0?Math.max(0,Math.min(100,Math.round(
 const progress=p=>'<div class="progress"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div>';
 const cover=b=>'<div class="cover" style="--cover:'+colors[(Number(b.color)||0)%colors.length]+'"><span class="ornament">'+symbols[(Number(b.color)||0)%symbols.length]+'</span><strong>'+esc(b.title)+'</strong><small>'+esc(b.author)+'</small>'+(safeCover(b.cover)?'<img src="'+safeCover(b.cover)+'" alt="" onerror="this.remove()">':'')+'</div>';
 const bookCard=b=>'<button class="book" onclick="editBook(\''+b.id+'\')">'+cover(b)+'<strong class="title">'+esc(b.title)+'</strong><span class="meta">'+esc(b.author||'저자 미입력')+'</span>'+(b.status==='done'&&b.doneDate?'<span class="meta">'+esc(b.doneDate)+'</span>':'')+'</button>';
-const readingCard=b=>'<button class="reading-card" onclick="editBook(\''+b.id+'\')">'+cover(b)+'<div class="info"><small>'+esc(statusNames[b.status])+'</small><h3>'+esc(b.title)+'</h3><small>'+esc(b.author)+'</small>'+(b.status==='reading'&&b.pages?progress(pct(b))+'<small>'+Number(b.page||0)+' / '+Number(b.pages)+'쪽 · '+pct(b)+'%</small>':b.status==='done'?'<div class="subtle">'+esc(b.doneDate||'')+'</div>':'')+'</div>'+ico('chevron')+'</button>';
+const readingCard=b=>'<div class="reading-card" role="button" tabindex="0" onclick="editBook(\''+b.id+'\')" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();editBook(\''+b.id+'\')}">'+cover(b)+'<div class="info"><div class="reading-top"><small>'+esc(statusNames[b.status])+'</small>'+(b.status==='reading'?'<button type="button" class="done-btn" onclick="event.stopPropagation();completeReading(\''+b.id+'\')" aria-label="'+esc(b.title)+' 완독 처리">'+ico('check')+'완독</button>':'')+'</div><h3>'+esc(b.title)+'</h3><small>'+esc(b.author)+'</small>'+(b.status==='reading'&&b.pages?progress(pct(b))+'<small>'+Number(b.page||0)+' / '+Number(b.pages)+'쪽 · '+pct(b)+'%</small>':b.status==='done'?'<div class="subtle">'+esc(b.doneDate||'')+'</div>':'')+'</div>'+ico('chevron')+'</div>';
 const empty=(msg,action='',label='')=>'<div class="empty">'+msg+(action?'<br><button class="primary" onclick="'+action+'">'+label+'</button>':'')+'</div>';
 const section=(title,action,html)=>'<section class="section"><div class="section-head"><h2>'+title+'</h2>'+(action?'<button class="link" onclick="'+action+'">전체 보기</button>':'')+'</div>'+html+'</section>';
 const go=t=>{tab=t;activeClub=null;search='';render();window.scrollTo(0,0)};
@@ -440,14 +447,14 @@ function home(){
   let n=completed(currentYear).length,g=goal(currentYear),r=data.books.filter(b=>b.status==='reading');
   let t=data.books.filter(b=>b.status==='todo').map((b,i)=>({b,i,d:(b.links||[]).filter(l=>l.date&&l.date>=today()&&data.clubs.some(c=>c.id===l.club)).map(l=>l.date).sort()[0]||'9999-12-31'})).sort((a,b)=>a.d.localeCompare(b.d)||a.i-b.i).map(x=>x.b);
   let upcomingEnd=endOfNextMonth();
-  let upcoming=data.books.flatMap(b=>(b.links||[]).filter(l=>l.date&&l.date>=today()&&l.date<=upcomingEnd&&data.clubs.some(c=>c.id===l.club)).map(l=>({b,l,c:data.clubs.find(c=>c.id===l.club)}))).sort((a,b)=>a.l.date.localeCompare(b.l.date));
+  let upcoming=data.books.filter(b=>!isFinishedAndExpired(b)).flatMap(b=>(b.links||[]).filter(l=>l.date&&l.date>=today()&&l.date<=upcomingEnd&&data.clubs.some(c=>c.id===l.club)).map(l=>({b,l,c:data.clubs.find(c=>c.id===l.club)}))).sort((a,b)=>a.l.date.localeCompare(b.l.date));
   return (data.demo?'<div class="notice">사용 방법을 살펴볼 수 있는 예시 책장이에요.<button class="link" onclick="clearDemo()">빈 책장 시작</button></div>':'')
   +'<section class="home-overview"><h1>나의 독서 생활</h1>'
   +'<div class="stats home-stats"><button class="stat goal-stat" onclick="go(\'goal\')" aria-label="올해 독서 목표 '+n+' / '+g+'권"><span class="circle">'+ico('target')+'</span><div><small>올해 목표</small><strong>'+n+'<span class="denominator"> / '+g+'</span><span class="unit">권</span></strong></div></button>'
   +[['done','check'],['todo','bookmark'],['reading','book']].map(([s,i])=>'<button class="stat" onclick="shelfGo(\''+s+'\')"><span class="circle">'+ico(i)+'</span><div><small>'+statusNames[s]+'</small><strong>'+count(s)+'<span class="unit">권</span></strong></div></button>').join('')+'</div></section>'
   +section('다가오는 독서모임','go(\'clubs\')',upcoming.length?'<div class="upcoming-list">'+upcoming.map(({b,l,c})=>'<button class="upcoming-row" onclick="openClub(\''+c.id+'\')"><span class="event-date"><strong>'+esc(l.date.slice(5).replace('-','.'))+'</strong><small>'+esc(l.date.slice(0,4))+'년</small></span><span class="event-info"><strong>'+esc(b.title)+'</strong><small>'+esc(c.name)+'</small></span>'+ddayBadge(l.date)+ico('chevron')+'</button>').join('')+'</div>':empty('예정된 독서모임 일정이 없어요.','go(\'clubs\')','모임 보기'))
-  +section('읽기를 기다리는 책','shelfGo(\'todo\')',t.length?'<div class="shelf home-waiting">'+t.slice(0,6).map(bookCard).join('')+'</div>':empty('읽고 싶은 책을 책장에 담아 보세요.','addBook()','책 등록'))
-  +section('지금 읽고 있는 책','shelfGo(\'reading\')',r.length?'<div class="reading">'+r.slice(0,2).map(readingCard).join('')+'</div><div class="reading-more"><button class="secondary" onclick="openClubBookPicker()">＋ 모임 책 선택</button></div>':'<div class="empty">지금 읽는 책이 없어요.<div class="empty-actions"><button class="primary" onclick="addBook()">책 등록</button><button class="secondary" onclick="openClubBookPicker()">모임 책에서 선택</button></div></div>');
+  +section('지금 읽고 있는 책','shelfGo(\'reading\')',r.length?'<div class="reading">'+r.slice(0,2).map(readingCard).join('')+'</div><div class="reading-more"><button class="secondary" onclick="openClubBookPicker()">＋ 모임 책 선택</button></div>':'<div class="empty">지금 읽는 책이 없어요.<div class="empty-actions"><button class="primary" onclick="addBook()">책 등록</button><button class="secondary" onclick="openClubBookPicker()">모임 책에서 선택</button></div></div>')
+  +section('읽기를 기다리는 책','shelfGo(\'todo\')',t.length?'<div class="shelf home-waiting">'+t.slice(0,6).map(bookCard).join('')+'</div>':empty('읽고 싶은 책을 책장에 담아 보세요.','addBook()','책 등록'));
 }
 
 function shelf(){
@@ -601,6 +608,23 @@ function saveBook(e,id){
 
 function deleteBook(id){if(!confirm('이 책과 관련 기록을 삭제할까요?'))return;data.books=data.books.filter(b=>b.id!==id);save();closeModal();render();toast('책을 삭제했어요.')}
 
+function completeReading(id){
+  const b=data.books.find(x=>x.id===id);if(!b||b.status!=='reading')return;
+  const hadDone=Object.prototype.hasOwnProperty.call(b,'doneDate'),prevDone=b.doneDate,hadPage=Object.prototype.hasOwnProperty.call(b,'page'),prevPage=b.page;
+  b.status='done';if(!b.doneDate)b.doneDate=today();if(b.pages&&Number(b.pages)>0)b.page=Number(b.pages);
+  if(!save()){b.status='reading';if(hadDone)b.doneDate=prevDone;else delete b.doneDate;if(hadPage)b.page=prevPage;else delete b.page;return}
+  render();
+  toast('『'+b.title+'』 완독! 읽은 책으로 옮겼어요.');
+}
+
+function isFinishedAndExpired(b){
+  if(!b||b.status!=='done')return false;
+  const linked=(b.links||[]).filter(l=>l&&data.clubs.some(c=>c.id===l.club));
+  if(linked.length)return !linked.some(l=>l.date&&l.date>=today());
+  const end=b.doneDate||b.endDate||today();const elapsed=-dayDiff(end);
+  return elapsed!==null&&elapsed>=7;
+}
+
 function pickerLinkInfo(b,clubId){
   const links=(b.links||[]).map(l=>({l,c:data.clubs.find(c=>c.id===l.club)})).filter(x=>x.c&&x.l.date&&(!clubId||x.c.id===clubId));
   const up=links.filter(x=>x.l.date>=today()).sort((a,z)=>a.l.date.localeCompare(z.l.date));
@@ -609,7 +633,7 @@ function pickerLinkInfo(b,clubId){
 function pickerItems(){
   const hasClub=b=>(b.links||[]).some(l=>data.clubs.some(c=>c.id===l.club));
   const isBook=b=>!!(b.author||b.isbn||b.cover||Number(b.pages));
-  return data.books.map((b,i)=>({b,i})).filter(x=>hasClub(x.b)&&x.b.status!=='reading').map(x=>({...x,isBook:isBook(x.b)}));
+  return data.books.map((b,i)=>({b,i})).filter(x=>hasClub(x.b)&&x.b.status!=='reading'&&!isFinishedAndExpired(x.b)).map(x=>({...x,isBook:isBook(x.b)}));
 }
 function openClubBookPicker(){
   pickerClub='';pickerQuery='';
@@ -628,14 +652,15 @@ function renderClubBookPicker(){
     return;
   }
   const all=pickerItems(),readingCount=linked.filter(b=>b.status==='reading').length,nonBook=all.filter(x=>!x.isBook).length;
+  const endedDone=linked.filter(b=>b.status==='done'&&isFinishedAndExpired(b)&&(b.author||b.isbn||b.cover||Number(b.pages))).length;
   const chips=[{id:'',name:'전체'}].concat(data.clubs.map(c=>({id:c.id,name:c.name})));
   chipsEl.innerHTML=chips.map(c=>'<button type="button" class="chip'+(pickerClub===c.id?' active':'')+'" aria-pressed="'+(pickerClub===c.id)+'" onclick="setPickerClub(\''+esc(c.id)+'\')">'+esc(c.name)+'</button>').join('');
   const q=pickerQuery.trim().toLowerCase();
   const rows=all.filter(x=>x.isBook).filter(x=>!pickerClub||x.b.links.some(l=>l.club===pickerClub&&data.clubs.some(c=>c.id===l.club))).map(x=>{const info=pickerLinkInfo(x.b,pickerClub);return {...x,when:info?info.l.date:'',club:info?info.c:null}}).filter(x=>!q||((x.b.title||'')+' '+(x.b.author||'')).toLowerCase().includes(q));
   rows.sort((a,z)=>{const ua=a.when&&a.when>=today()?a.when:'~',uz=z.when&&z.when>=today()?z.when:'~';return ua!==uz?(ua<uz?-1:1):a.i-z.i});
   if(!rows.length){listEl.innerHTML='<p class="lookup-message">조건에 맞는 모임 책이 없어요.</p>';}
-  else listEl.innerHTML='<div class="lookup-list picker-list">'+rows.map(x=>'<button type="button" class="lookup-item picker-item" data-book-id="'+esc(x.b.id)+'" onclick="chooseClubBook(\''+esc(x.b.id)+'\')"><span class="lookup-cover">'+(safeCover(x.b.cover)?'<img src="'+safeCover(x.b.cover)+'" alt="" loading="lazy" onerror="this.remove()">':'')+ico('book')+'</span><span class="lookup-info"><strong>'+esc(x.b.title)+'</strong><small>'+esc(x.b.author||'저자 미상')+'</small>'+(x.club?'<small>'+esc(x.club.name)+'</small>':'')+(x.when?'<small class="picker-when"><span class="nowrap">'+esc(x.when.replace(/-/g,'.'))+'</span>'+ddayBadge(x.when)+'</small>':'<small>모임 날짜 미정</small>')+'</span>'+ico('chevron')+'</button>').join('')+'</div>';
-  const notes=[];if(readingCount)notes.push('이미 읽는 중인 책 '+readingCount+'권');if(nonBook)notes.push('도서가 아닌 모임 일정 '+nonBook+'개');
+  else listEl.innerHTML='<div class="lookup-list picker-list">'+rows.map(x=>'<button type="button" class="lookup-item picker-item" data-book-id="'+esc(x.b.id)+'" onclick="chooseClubBook(\''+esc(x.b.id)+'\')"><span class="lookup-cover">'+(safeCover(x.b.cover)?'<img src="'+safeCover(x.b.cover)+'" alt="" loading="lazy" onerror="this.remove()">':'')+ico('book')+'</span><span class="lookup-info"><strong>'+esc(x.b.title)+'</strong><small>'+esc(x.b.author||'저자 미상')+'</small>'+(x.club?'<small>'+esc(x.club.name)+'</small>':'')+(x.when?'<small class="picker-when"><span class="nowrap">'+esc(x.when.replace(/-/g,'.'))+'</span>'+ddayBadge(x.when)+(x.b.status==='done'?'<span class="done-tag">완독</span>':'')+'</small>':'<small>모임 날짜 미정</small>')+'</span>'+ico('chevron')+'</button>').join('')+'</div>';
+  const notes=[];if(readingCount)notes.push('이미 읽는 중인 책 '+readingCount+'권');if(nonBook)notes.push('도서가 아닌 모임 일정 '+nonBook+'개');if(endedDone)notes.push('모임이 끝난 완독 책 '+endedDone+'권');
   noteEl.textContent=notes.length?notes.join(' · ')+'는 제외했어요.':'모임 날짜가 가까운 순으로 보여요.';
 }
 function chooseClubBook(id){
