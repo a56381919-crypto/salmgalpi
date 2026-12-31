@@ -58,6 +58,40 @@ async function rpc(name, args) {
   return data;
 }
 
+/* REST DELETE — service_role 전용 (예: restDelete('sg_users', 'id=eq.<uuid>&select=id') → 삭제된 행 배열)
+ * sg_users 행을 지우면 ON DELETE CASCADE 로 세션·독서기록·공유 모임/멤버십이 함께 정리된다. */
+async function restDelete(table, query) {
+  if (!SB || !KEY) {
+    const e = new Error('missing_env');
+    e.status = 500;
+    throw e;
+  }
+  const r = await fetch(SB + '/rest/v1/' + table + (query ? '?' + query : ''), {
+    method: 'DELETE',
+    headers: {
+      apikey: KEY,
+      Authorization: 'Bearer ' + KEY,
+      Accept: 'application/json',
+      Prefer: 'return=representation'
+    }
+  });
+  const text = await r.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+  if (!r.ok) {
+    const e = new Error('rest_failed');
+    e.status = r.status;
+    e.detail = text.slice(0, 300);
+    throw e;
+  }
+  return Array.isArray(data) ? data : [];
+}
+
+/* 응답에 HTTP 상태 코드를 함께 지정할 때 (예: withStatus(403, { ok:false, code:'wrong_password' })) */
+function withStatus(status, obj) {
+  return Object.assign({}, obj, { __status: status });
+}
+
 /* 세션 토큰 꺼내기 — Authorization: Bearer <token> (GET /api/state) 또는 본문 token (POST) */
 function bearer(req) {
   const h = req && req.headers ? (req.headers.authorization || req.headers.Authorization || '') : '';
@@ -75,6 +109,12 @@ function handle(fn, opts) {
       }
       const body = readBody(req);
       const out = await fn(body, req);
+      if (out && typeof out === 'object' && out.__status) {
+        const status = Number(out.__status) || 200;
+        const payload = Object.assign({}, out);
+        delete payload.__status;
+        return json(res, status, payload);
+      }
       return json(res, 200, out);
     } catch (e) {
       const detail = e && e.detail ? e.detail : (e && e.message ? e.message : 'error');
@@ -87,5 +127,6 @@ function handle(fn, opts) {
 module.exports = {
   SB: SB, KEY: KEY,
   readBody: readBody, json: json, str: str, bool: bool, rpc: rpc,
+  restDelete: restDelete, withStatus: withStatus,
   bearer: bearer, handle: handle
 };

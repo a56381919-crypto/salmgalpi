@@ -120,6 +120,15 @@ textarea{min-height:84px;resize:vertical}
 .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 .form-actions .primary{flex:1}
 .danger{color:#ab4a3a}
+.danger-zone{border-color:#e6cbc1;background:#fdf6f2}
+.danger-zone h3{color:#ab4a3a}
+.danger-zone p.subtle{margin:8px 0 14px;font-size:13px;line-height:1.65}
+.danger-zone .secondary.danger{border-color:#e3c2b7}
+.btn-danger{width:100%;min-height:44px;border-radius:100px;background:#ab4a3a;color:#fff;font-weight:600;font-size:14px;padding:10px 16px}
+.btn-danger:disabled{opacity:.6;cursor:default}
+.del-warn{margin:0 0 4px;padding:12px 14px;border:1px solid #ecd2c8;background:#fbf0ec;border-radius:12px;color:#8d4436;font-size:13.5px;line-height:1.65;font-family:var(--ridi);word-break:keep-all}
+.del-err{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#f7e6e1;color:#9a4537;font-size:13px;line-height:1.55}
+.form-actions .btn-danger{flex:1}
 .modal{position:fixed;inset:0;display:none;background:#252c2260;z-index:30;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
 .dialog{max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);width:min(100%,540px);min-width:0;max-width:100%;border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}
@@ -508,7 +517,7 @@ function loadData(){const l=loadLocalRaw();return l?l.d:seed()}
 let data=loadData();
 let token=lsGet(TOKEN_KEY)||'',username='',serverStamp='';
 let syncTimer=null,syncBusy=false,syncDirty=false,syncState='saved';
-let pendingLocalMerge=null,authModeNow='login',authBusy=false;
+let pendingLocalMerge=null,authModeNow='login',authBusy=false,delBusy=false;
 let tab='home',filter='todo',search='',listMode=false,year=currentYear,activeClub=null,clubFilter='',rating=0,coverDraft='',coverToken=0,coverLoading=false,bookSearchToken=0,bookSearchResults=[],pickerClub='',pickerQuery='';
 let shareInfo={owned:[],joined:[]},shareSig='',joinPreview=null,joinError='',joinBusy=false,shareBusy=false;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -620,7 +629,7 @@ function modal(title,html){
   document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
   const d=document.getElementById('dialog');d.scrollTop=0;
 }
-function closeModal(){bookSearchToken++;coverToken++;coverLoading=false;joinPreview=null;joinError='';joinBusy=false;document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+function closeModal(){bookSearchToken++;coverToken++;coverLoading=false;joinPreview=null;joinError='';joinBusy=false;delBusy=false;document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
 function toast(msg,options={}){
   const t=document.getElementById('toast');clearTimeout(window.toastTimer);
   if(options.actionLabel){
@@ -872,7 +881,50 @@ function settings(){
     '<div class="form-card settings-account"><h3>내 계정</h3><p class="subtle" style="margin:8px 0 0"><b style="color:var(--green);font-size:16px">'+esc(username||'')+'</b> 님으로 로그인 중이에요. 아이폰·아이패드·PC 어디서 로그인해도 같은 책장이 열려요.</p><div id="syncStatus" class="sync-status'+(syncState==='offline'||syncState==='error'||syncState==='toolarge'?' err':'')+'">'+esc(syncText())+'</div></div>'
     +'<div class="form-card"><h3>내 독서 기록</h3><p class="subtle" style="margin:10px 0">기록은 서버에 자동 저장되고 이 기기에도 함께 남아요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업해 주세요.</p><div class="stacked"><button class="secondary" onclick="exportData()">기록 백업 다운로드</button><label class="secondary" style="text-align:center;cursor:pointer;margin:0">백업 파일 불러오기<input type="file" accept="application/json,.json" style="display:none" onchange="importData(this)"></label>'+(username==='전미경'?'<button class="secondary seed-btn" onclick="loadSeed()">2027 독서모임 일정 불러오기(4개 모임 · 49회)</button><small class="subtle" style="text-align:center">빠진 일정만 더하고, 기존 책·기록은 그대로 둬요.</small>':'')+'<button class="secondary danger" onclick="clearDemo()">책장 전체 비우기</button></div></div>'
     +'<div class="form-card"><h3>비밀번호 변경</h3><form onsubmit="changePassword(event)">'+field('현재 비밀번호','curPw','','password','autocomplete="current-password"')+field('새 비밀번호 (4자 이상)','newPw','','password','autocomplete="new-password"')+field('새 비밀번호 확인','newPw2','','password','autocomplete="new-password"')+'<div class="form-actions"><button class="primary">비밀번호 변경</button></div></form></div>'
-    +'<div class="form-card"><button class="secondary" style="width:100%" onclick="logout()">로그아웃</button></div>');
+    +'<div class="form-card"><button class="secondary" style="width:100%" onclick="logout()">로그아웃</button></div>'
+    +'<div class="form-card danger-zone"><h3>회원 탈퇴</h3><p class="subtle">탈퇴하면 계정에 저장된 독서 기록과 책장이 모두 삭제돼요. 필요하면 먼저 기록을 백업해 두세요.</p><button class="secondary danger" style="width:100%" onclick="openDeleteAccount()">회원 탈퇴</button></div>');
+}
+function openDeleteAccount(){
+  if(!token){closeModal();handleUnauthorized();return}
+  delBusy=false;
+  modal('회원 탈퇴',
+    '<form class="form-card" onsubmit="submitDeleteAccount(event)" novalidate>'
+    +'<p class="del-warn">탈퇴하면 내 독서 기록·책장·직접 만든 모임·공유 코드가 모두 삭제되며 되돌릴 수 없어요. 공유 모임에 참여 중인 다른 분의 책장 사본은 그대로 남아요.</p>'
+    +'<label for="delPw">현재 비밀번호</label>'
+    +'<input id="delPw" name="delPw" type="password" autocomplete="current-password" placeholder="현재 비밀번호를 입력해 주세요" required>'
+    +'<p id="delErr" class="del-err" role="alert" hidden></p>'
+    +'<div class="form-actions"><button type="button" class="secondary" onclick="closeModal()">취소</button><button type="submit" class="btn-danger" id="delSubmit">영구 탈퇴</button></div>'
+    +'</form>');
+  const el=document.getElementById('delPw');if(el)setTimeout(()=>{try{el.focus()}catch(e){}},30);
+}
+async function submitDeleteAccount(e){
+  e.preventDefault();if(delBusy)return;
+  const pwEl=document.getElementById('delPw'),errEl=document.getElementById('delErr'),btn=document.getElementById('delSubmit');
+  const pw=pwEl?pwEl.value:'';
+  const showErr=m=>{if(errEl){errEl.textContent=m;errEl.hidden=false}};
+  if(!pw){showErr('현재 비밀번호를 입력해 주세요.');if(pwEl)pwEl.focus();return}
+  delBusy=true;showErr('');
+  if(btn){btn.disabled=true;btn.textContent='탈퇴 처리 중…'}
+  // 탈퇴 중에는 저장 예약이 뒤따라 서버를 다시 부르지 않게 막는다.
+  if(syncTimer){clearTimeout(syncTimer);syncTimer=null}syncDirty=false;
+  let done=false;
+  try{
+    const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'deleteAccount',token,password:pw})});
+    const j=await r.json().catch(()=>null);
+    if(j&&j.ok){
+      const oldName=username;
+      token='';lsDel(TOKEN_KEY);lsDel(KEY);lsDel(OWNER_KEY);if(oldName)lsDel(MERGE_SEEN+oldName);
+      data=seed();username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;syncBusy=false;shareInfo={owned:[],joined:[]};shareSig='';
+      document.body.classList.remove('authed');closeModal();authMode('login');showAuthScreen('');clearAuthFields();
+      toast('회원 탈퇴가 완료됐어요.');
+      done=true;return;
+    }
+    const code=j&&j.code;
+    if(code==='wrong_password'){showErr('비밀번호가 맞지 않아요.');if(pwEl){pwEl.value='';pwEl.focus()}}
+    else if(code==='unauthorized'){closeModal();handleUnauthorized();return}
+    else showErr('탈퇴 처리에 실패했어요. 잠시 후 다시 시도해 주세요.');
+  }catch(err){showErr('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.')}
+  finally{if(!done){delBusy=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='영구 탈퇴'}}}
 }
 function exportData(){
   let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='salmgalpi-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -1139,6 +1191,7 @@ function showAuthScreen(msg){
 }
 function showBootLoading(){document.body.classList.remove('authed');const c=document.getElementById('authCard'),l=document.getElementById('authLoading');if(c)c.hidden=true;if(l)l.hidden=false}
 function handleUnauthorized(){
+  if(!token)return;
   token='';lsDel(TOKEN_KEY);username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;shareInfo={owned:[],joined:[]};shareSig='';
   if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
   document.body.classList.remove('authed');closeModal();authMode('login');showAuthScreen('로그인이 끝났어요. 다시 로그인해 주세요.');
