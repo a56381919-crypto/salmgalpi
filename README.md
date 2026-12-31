@@ -18,13 +18,13 @@
 | --- | --- |
 | **홈** | 통합 초록 개요 카드(나의 독서 생활 · 올해 목표/읽은 책/읽을 책/읽는 중) · 다가오는 독서모임(오늘~다음 달 말일 일정 전부, 날짜순 · D-day 배지) · 지금 읽고 있는 책(완독 버튼 · 모임 책에서 선택 가능) · 읽기를 기다리는 책(다가오는 모임 날짜순 최대 6권) |
 | **책장** | 상태별 필터(읽을 책 / 읽는 중 / 읽은 책) · 제목·저자 검색 · 표지형/목록형 전환 · 책 상세 열기 |
-| **등록** | 새 책 등록 모달 — **도서 검색**(Open Library · 통합/책 제목/작가/ISBN) 또는 직접 등록 (제목·저자·출판사·ISBN·표지 사진/이미지 주소·독서 상태·완독일·전체/읽은 페이지·별점·감상 메모·독서모임 연결) |
+| **등록** | 새 책 등록 모달 — **도서 검색**(예스24 우선 · 실패/0건이면 Open Library 자동 폴백 · 통합/책 제목/작가/ISBN) 또는 직접 등록 (제목·저자·출판사·ISBN·표지 사진/이미지 주소·독서 상태·완독일·전체/읽은 페이지·별점·감상 메모·독서모임 연결) |
 | **목표** | 연도 선택 · 연간 목표 링(달성률/남은 권수) · 목표 수정 · 월별 완독 막대그래프 · 전체/개인/모임 완독 통계 · 올해 읽은 책 |
 | **모임** | 독서모임 카드 · 새 모임 추가/수정/삭제 · **초대 코드로 참여** · 모임 상세의 **모임 공유(초대 코드 켜기·복사·재발급·끄기)** 와 **함께 읽는 멤버 현황** · 모임 책장 · 모임 기록(날짜·분량·발제 질문·질문 제출/참석 확인·나눔 기록·독서 상태) |
 
 ## 주요 동작
 
-- **도서 검색 등록**: 새 책 등록 모달에서 Open Library로 제목·작가·ISBN을 검색해 결과를 고르면 제목·저자·출판사·ISBN·쪽수·표지가 자동으로 채워집니다. 결과가 없거나 국내 도서는 `직접 등록 · 표지 사진 추가` 로 이어서 입력합니다.
+- **도서 검색 등록**: 새 책 등록 모달에서 **예스24 오픈 API**로 국내·해외 도서를 먼저 검색하고(결과 0건이거나 검색 서비스에 연결할 수 없으면 기존 **Open Library** 검색으로 자동 폴백) 결과를 고르면 제목·저자·출판사·ISBN·쪽수·표지가 자동으로 채워집니다. 결과 카드 아래 출처는 `출처: YES24 · 판본과 표지를 확인해 주세요.`(폴백 시 `출처: Open Library · …`)로 표시합니다. 결과가 없으면 `직접 등록 · 표지 사진 추가` 로 이어서 입력합니다.
 - **표지 사진**: `사진 선택` 으로 고른 이미지는 최대 360×540 JPEG로 줄여 브라우저 저장소에 저장하고, `이미지 주소로 등록` 으로 URL 표지도 쓸 수 있습니다. `표지 제거` 로 지울 수 있습니다.
 - **책 상세 보기**(책 기록 모달): 출판사·ISBN, 쪽수·진행률 업데이트, 상태 변경(읽을 책 → 읽는 중 → 읽은 책), 완독일 기록, 별점, 감상/문장 메모, 표지 사진/주소, 독서모임 연결 수정, 삭제.
   - 읽은 페이지가 전체 페이지보다 많으면 저장하지 않고 안내합니다.
@@ -64,9 +64,11 @@
 | `POST /api/auth` | `signup`(가입 + **빈 책장** `{demo:false,goals:{},clubs:[],books:[]}`) · `login` · `logout` · `me` · `changePassword` · `deleteAccount`(회원 탈퇴 — 로그인 토큰 + 현재 `password` 재검증 후 내 계정 삭제. 성공 `{ok:true}`, 토큰 없음/만료 `401 unauthorized`, 비밀번호 누락 `400 password_required`, 비밀번호 틀림 `403 wrong_password`) |
 | `GET /api/state` | `Authorization: Bearer <token>` — 최신 기록 불러오기(상태 행이 없으면 빈 책장으로 생성) |
 | `POST /api/state` | `{action:'save', token, data}` 저장 · `{action:'merge', token, data}` 기기 기록 안전 병합(상태 행이 없으면 빈 책장 기준) · `{action:'seed_merge', token}` 기본 일정 병합(**`전미경` 계정 전용**, 다른 계정은 `{ok:false,code:'forbidden'}`) |
+| `GET /api/books` | 예스24 오픈 API 도서 검색 프록시 — `?q=<검색어>&mode=all\|title\|author\|isbn&limit=10`(limit 1~20, q 최대 100자). 서버가 `https://apis.yes24.com/v1/goods/itemList`(통합·제목·작가) / `itemDetail`(ISBN13, ISBN10은 ISBN13으로 변환)를 `X-Api-Key` 헤더로 호출해 `{ok:true, source:'YES24', results:[{title, author, publisher, isbn, pages, cover, year, source:'YES24', link}]}` 로 정규화(음반·DVD 등 비도서 상품과 빈 제목 제외). 결과 없음(`SEARCH_001`·`GOODS_001`·`GOODS_002` 404)은 `200 {ok:true, results:[]}`, 빈 검색어·길이 초과·잘못된 mode/limit/ISBN은 `400`, 키 없음 `503 missing_key`, 예스24 장애 `502/503/504`(upstream_auth·upstream_error·rate_limited·upstream_unavailable·upstream_timeout 등) |
 | `GET/POST /api/share` | 모임 초대 코드 공유 — `list`(내가 방장인 공유 + 참여 중인 공유) · `preview`({code} 모임 미리보기, 꺼진/없는 코드는 `not_found`) · `enable`({clubId} 방장 공유 켜기·새 6자리 코드) · `refresh`({clubId} 코드 재발급, 이전 코드 무효) · `disable`({clubId} 공유 끄기) · `join`({code} 참여, 내 기록에 모임·도서 안전 병합) · `leave`({shareId} 나가기, 개인 기록 유지) · `pull`({shareId} 방장이 바꾼 최신 일정·도서 반영) |
 
 - 환경변수(서버에만 존재, 클라이언트 비노출): `SUPABASE_URL`(`https://nwvnwhucpfjuplectnij.supabase.co`), `SUPABASE_SERVICE_ROLE_KEY` — Vercel `salmgalpi` 프로젝트의 production/preview/development에 등록.
+- 도서 검색 환경변수(서버 전용): `YES24_API_KEY` — 예스24 오픈 API 키. Vercel `salmgalpi` 프로젝트의 **production·preview**에 등록(암호화). 선택: `YES24_API_BASE_URL`(기본 `https://apis.yes24.com`), `YES24_TIMEOUT_MS`(기본 8000ms, 최대 15000). 키는 `api/books.js` 안에서만 읽고 응답·로그·브라우저 코드에 담지 않습니다.
 - Supabase 스키마: `supabase/sg-migration-v1.sql` · `supabase/sg-migration-v2-empty-signup.sql` · `supabase/sg-migration-v3-club-share.sql`(모두 여러 번 실행해도 안전). 기존 `studies`·`hy_*`·`mt_*` 객체는 건드리지 않습니다.
   - `sg_shared_clubs`(방장 `owner_user_id`, `club_id`, `invite_code` unique 6자리, `club_snapshot`, `is_active` 기본 false, `snapshot_updated_at`) · `sg_shared_club_members`(`shared_club_id`, `user_id`, `display_name`, `role` owner/member, `progress_snapshot`, `joined_at`) — RLS 활성화, `anon`/`authenticated` 권한 0, `service_role`만 접근.
   - v3 RPC(모두 `security definer`, `service_role` 전용): `sg_share_list` · `sg_share_preview` · `sg_share_enable` · `sg_share_refresh_code` · `sg_share_disable` · `sg_share_join` · `sg_share_pull` · `sg_share_leave` 와 내부 도우미(`sg_share_random_code`·`sg_share_normalize_code`·`sg_share_local_club_id`·`sg_share_snapshot_from_state`·`sg_share_progress_from_state`·`sg_share_sync_after_save`·`sg_share_merge_into_state`·`sg_share_members_json`·`sg_share_json`). `sg_state_save`·`sg_state_merge`·`sg_state_merge_seed`는 저장 직후 `sg_share_sync_after_save`로 방장 공유 스냅샷과 내 멤버십 진행 상태를 자동 갱신합니다.
@@ -264,12 +266,38 @@
 - **`전미경` 계정 무손상**: `deleteAccount`는 호출자 토큰의 `user_id` 행 하나만 `DELETE`합니다(다른 사용자 id를 인자로 받지 않음). 검증 후 가입 프로브 `signup:전미경` → `username_taken`(계정 존재 확인), 테스트 계정들 모두 로그인 불가. (SUPABASE_PAT 미사용으로 `sg_user_state` md5 직접 조회는 하지 않음.)
 - 스크린샷(390px, `/workspace/browser/`): `sg-delete-local-*`·`sg-delete-live-*` — `-settings-bottom.png`(설정 맨 아래 위험 영역) · `-confirm-modal.png`(확인 모달) · `-wrong-password.png`(비밀번호 오류) · `-after-delete-login.png`(탈퇴 후 로그인 화면+토스트) · `-login-deleted-error.png`(삭제된 아이디 로그인 불가).
 
+## 예스24 도서 검색 연동 (2026-12-31)
+
+- 배경: 알라딘 OpenAPI는 2026-10-30 공식 종료되어, 도서 검색을 **예스24 오픈 API**(`https://apis.yes24.com`, OpenAPI 명세 `yes24-AX/yes24-openapi-samples` 의 `openapi/yes24-openapi-v1.json`·`docs/api-reference.md`)로 연동했습니다. 예스24 API 는 CORS 때문에 브라우저에서 직접 부를 수 없어 Vercel 서버 함수가 대신 호출합니다.
+- **`api/books.js`** (`GET /api/books?q=<검색어>&mode=all|title|author|isbn&limit=10`):
+  - 인증: 환경변수 `YES24_API_KEY` 를 예스24 요청 헤더 `X-Api-Key` 로만 보냅니다(응답·로그·프론트엔드 코드에 키 없음). 키가 없으면 예스24를 호출하지 않고 `503 {ok:false, code:'missing_key', results:[]}`.
+  - 호출: `all`·`title`·`author` 는 `GET /v1/goods/itemList?query=…&category=ALL&sort=DEFAULT&page=1&pageSize=<limit×2, 최대 50>&detail=Y`(예스24 itemList 는 검색 필드를 따로 지정하는 파라미터가 없어 제목/작가 모드도 같은 `query` 로 검색). `isbn` 은 `GET /v1/goods/itemDetail?searchType=ISBN13&query=<13자리>&detail=Y` 이며 **ISBN10 은 ISBN13으로 변환**해 조회합니다(예: `8936434594` → `9788936434595`). 검색어는 `URLSearchParams` 로 인코딩합니다.
+  - 정규화: 제목·저자·출판사·ISBN13(없으면 ISBN10)·쪽수(`detail=Y` 의 `pages`)·표지(`cover`, http→https)·출간연도(`publishDate` `YYYYMMDD` → `YYYY-MM-DD`)·`source:'YES24'`·상품 링크(`link`, http/https 만). `category=ALL` 결과에서 음반(CD)·DVD·Blu-ray·LP 등 비도서 상품과 빈 제목은 거릅니다.
+  - 결과 없음: 예스24 `404`(`SEARCH_001` 검색 결과 없음 · `GOODS_002` ISBN 미매칭 등)은 오류가 아니라 **`200 {ok:true, source:'YES24', results:[]}`** 로 돌려줍니다.
+  - 오류: 빈 검색어 `400 missing_query`, 100자 초과 `400 query_too_long`, 잘못된 mode/limit/ISBN `400 bad_mode`·`bad_limit`·`invalid_isbn`, GET 외 `405`. 예스24 인증 실패(401) `502 upstream_auth`, 400 `502 upstream_rejected`, 5xx·비정상 JSON `502 upstream_invalid`·`upstream_error`, 429 `503 rate_limited`, 연결 실패 `503 upstream_unavailable`, 8초 응답 없음 `504 upstream_timeout`.
+- **`index.html` 책 등록 모달 도서 검색**:
+  - 검색하면 `/api/books`(`limit=12`)를 먼저 호출해 **예스24 결과**를 보여 주고 출처를 `출처: YES24 · 판본과 표지를 확인해 주세요.` 로 표시합니다. 결과를 고르면 기존 `selectCatalogBook()` 이 제목·저자·출판사·ISBN·쪽수·표지(이미지 주소 포함)를 채우고 미리보기를 띄웁니다.
+  - 예스24 결과가 **0건**이거나 `/api/books` 가 실패(`missing_key`·네트워크 오류·`5xx` 등)하면 **기존 Open Library 검색으로 자동 폴백**하고 `출처: Open Library · 판본과 표지를 확인해 주세요.` 와 함께 위에 안내 문구(`예스24에서 찾지 못해 Open Library에서 다시 찾았어요.` 또는 `예스24 검색을 지금 연결할 수 없어 Open Library에서 찾았어요.`)를 보여 줍니다. 둘 다 0건이면 기존 빈 결과 안내를 띄웁니다.
+  - 통합 검색에서 ISBN(10/13자리)을 넣으면 ISBN 검색으로 보내고, `검색 기준: ISBN` 에 형식이 맞지 않는 값을 넣으면 `ISBN은 10자리 또는 13자리로 입력해 주세요.` 를 안내합니다. 검색어 입력칸은 서버 제한에 맞춰 `maxlength=100`.
+  - 기존 `직접 등록 · 표지 사진 추가`, 모임 책 선택, 초대 코드 공유, 회원 탈퇴, 감상칸 정리, 날짜칸 CSS 는 그대로입니다.
+
+## 검증 기록 (2026-12-31 · 예스24 도서 검색 — 로컬 mock)
+
+- **실제 예스24 API 실측(키는 볼트에서 셸 환경변수로만 주입, 출력 마스킹)**: `GET /v1/goods/itemList?query=채식주의자&category=ALL&page=1&pageSize=3&detail=Y` → `200 success:true`, `data.items[0]` 은 `title:'채식주의자'`, `author:'한강 저'`, `publisher:'창비'`, `isbn13:'9788936434595'`, `isbn10:'8936434594'`, `pages:276`, `publishDate:'20220328'`, `cover:'https://image.yes24.com/goods/108422348/L'`, `goodsSortNm:'국내도서-소설/시/희곡'`, `goodsType:'도서'`. 없는 검색어 → `404 errorCode:'SEARCH_001'`. `itemDetail?searchType=ISBN13&query=9788936434595` → `200`, `data.items` 1건. ISBN10 을 ISBN13 자리에 넣으면 `404 GOODS_002` → 서버에서 변환 필요 확인. `query=BTS` 실측으로 음반 `goodsType:'CD'`·`'LP'`·`'Blu-ray'` 도 ISBN13 이 있는 상품이 섞여 나오는 것을 확인해 비도서 필터(`음반|뮤직|DVD|Blu-ray|CD|LP`)에 반영. 응답에 키 문자열 없음.
+- **`api/books.js` 단위·통합 검증 46/46 통과**(`work/salmgalpi/yes24/verify_books_api.py`, `books-api-report.json`): Node 런타임 없이 Chromium(Playwright) 안에서 실제 `api/books.js`·`api/_lib.js` 를 그대로 실행해 모의 예스24 서버(OpenAPI `GoodsInfoPagedResultApiResponse` 구조 그대로, `work/salmgalpi/yes24/mock_yes24_server.py`)에 HTTP 요청. 키 미설정 503·호출 없음, 빈 검색어/공백/101자/100자 허용/bad mode·limit·ISBN/POST 405, 통합 검색 필터(CD·DVD·빈 제목 제외), 정규화 9필드·http→https·`javascript:` 링크 제거·YYYYMMDD 날짜 변환, 예스24 요청 파라미터(`category=ALL·sort=DEFAULT·page=1·pageSize=20·detail=Y`)와 `X-Api-Key` 헤더, limit 3/20 → pageSize 6/40, 작가·제목·특수문자 검색어 전달, ISBN13·ISBN10→ISBN13·하이픈 ISBN·`GOODS_002` 404 빈 배열, `SEARCH_001` 404 → 200 빈 배열, 500/429/400/비JSON/`success:false`/잘못된 키 401/연결 실패/응답 지연(504 upstream_timeout) 매핑, 응답·실패 응답에 키 없음.
+- **Playwright 390×844 UI E2E 43/43 통과**(`work/salmgalpi/yes24/verify_books_ui.py`, `books-ui-report.json`): 로컬 목 사이트 + 페이지 fetch 가로채기로 **실제 `api/books.js`** 를 실행(모의 예스24 서버 호출), Open Library·표지는 고정 응답.
+  - 통합 검색 '채식주의자' → 결과 5건, 카드에 제목·저자·출판사·연도·ISBN, `출처: YES24 · 판본과 표지를 확인해 주세요.`, `/api/books?q=…&mode=all&limit=12` 200, 예스24 성공 시 Open Library 호출 0. 첫 결과 선택 → 제목 `채식주의자`·저자 `한강 저`·출판사 `창비`·ISBN `9788936434595`·쪽수 `276`·표지 `https://image.yes24.com/goods/108422348/L`(미리보기 이미지 포함) 자동 채움·토스트 → 저장 후 기기 `localStorage`·서버 `GET /api/state` 에 반영.
+  - 작가 `한강`(mode=author)·제목 `소년이 온다`(mode=title) → query 전달·결과 표시. ISBN13 `9788936434595` → itemDetail 1건·선택 시 ISBN/쪽수 채움. 통합 검색에 ISBN10 `8936434594` → `/api/books?q=9788936434595&mode=isbn` 변환 조회. 잘못된 ISBN 은 안내만.
+  - 예스24 0건(`없는책예스24`) → `/api/books` `200 {ok:true, results:[]}` → Open Library 자동 폴백·안내 문구·`출처: Open Library`·선택 시 폴백 값 채움. `missing_key`(키 미설정)·`/api/books` 네트워크 오류·예스24 500(`upstream_error`) 모두 Open Library 폴백 확인. 둘 다 0건(`완전없는책`) → `검색 결과가 없어요…` 안내. 직접 등록 경로·모임 책 선택(`읽는 중` 전환)·모임 탭 초대 코드 공유 영역·목표 탭·설정 회원 탈퇴 버튼·390px 가로 넘침 없음·앱 JS 오류 0건.
+  - 스크린샷(390px, `/workspace/browser/`): `sg-books-390-yes24-results.png` · `sg-books-390-filled-form.png` · `sg-books-390-fallback.png` · `sg-books-390-home.png`.
+- **기존 기능 회귀(로컬 mock)**: 감상칸 자동 문구 제거 `verify_seed_note.py` **25/25**, 회원 탈퇴 UI `verify_delete_ui.py` **27/27**, 모임 초대 코드 공유 `verify_share_e2e.py` **55/55**, 모임 책 선택 `verify_picker.py` 53/57(기능 체크 전부 통과, 4건은 README 에 적힌 기존 목 하네스 `/api/share` 501 콘솔 문제), 날짜칸 CSS `verify_date_overflow.py` 220/224(현재 페이지 CSS 검사는 전부 통과, 4건은 Chromium 이 헤드리스에서 `appearance:none` 만 보고해 '수정 전' 재현 fixture 의 iOS 흉내가 적용되지 않는 기존 환경 문제).
+
 ## 폴더 구성
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 화면·스타일·스크립트 전체 (단일 파일, 로그인·서버 동기화·Open Library 도서 검색 포함) |
-| `api/` | Vercel Serverless 함수 — `_lib.js`(공용 RPC·REST DELETE `restDelete`·`withStatus`), `auth.js`(계정·회원 탈퇴), `state.js`(기록 동기화·병합), `share.js`(모임 초대 코드 공유) |
+| `index.html` | 화면·스타일·스크립트 전체 (단일 파일, 로그인·서버 동기화·예스24 도서 검색(Open Library 폴백) 포함) |
+| `api/` | Vercel Serverless 함수 — `_lib.js`(공용 RPC·REST DELETE `restDelete`·`withStatus`), `auth.js`(계정·회원 탈퇴), `state.js`(기록 동기화·병합), `share.js`(모임 초대 코드 공유), `books.js`(예스24 도서 검색 프록시) |
 | `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-migration-v2-empty-signup.sql`(빈 가입 전환 · 시드 전용 차단), `sg-migration-v3-club-share.sql`(모임 초대 코드 공유·참여), `sg-migration-v4-clean-seed-notes.sql`(시드 책 note 자동 문구 제거 · 선택 적용), `sg-seed-2027.json`(기본 일정 원본) |
 | `covers/` | 2027 독서모임 도서 표지 29장(나무 9 · 한국사 10 · Mama Bear 9 · 숲티처 1) |
 | `manifest.json` | 홈 화면 앱 정보 (이름·아이콘·테마 색) |

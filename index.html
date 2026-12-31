@@ -668,7 +668,7 @@ function bookForm(b,club=''){
     +'<div class="form-actions">'+(b?'<button type="button" class="secondary danger" onclick="deleteBook(\''+b.id+'\')">삭제</button>':'')+'<button type="submit" class="primary">책장에 저장</button></div></form>');
 }
 
-function bookSearchPanel(){return '<div id="bookSearchPanel" class="search-panel"><div class="search-tabs"><label for="searchKind">검색 기준</label><select id="searchKind" aria-label="검색 기준"><option value="all">통합 검색</option><option value="title">책 제목</option><option value="author">작가</option><option value="isbn">ISBN</option></select></div><form class="lookup-row" onsubmit="lookupBooks(event)"><input type="search" id="bookQuery" aria-label="제목, 작가, ISBN 입력" placeholder="제목, 작가, ISBN 입력" required maxlength="180"><button class="primary" type="submit">검색</button></form><div id="lookupResults" aria-live="polite"></div><button class="manual-link" type="button" onclick="manualBook()">직접 등록 · 표지 사진 추가</button></div>'}
+function bookSearchPanel(){return '<div id="bookSearchPanel" class="search-panel"><div class="search-tabs"><label for="searchKind">검색 기준</label><select id="searchKind" aria-label="검색 기준"><option value="all">통합 검색</option><option value="title">책 제목</option><option value="author">작가</option><option value="isbn">ISBN</option></select></div><form class="lookup-row" onsubmit="lookupBooks(event)"><input type="search" id="bookQuery" aria-label="제목, 작가, ISBN 입력" placeholder="제목, 작가, ISBN 입력" required maxlength="100"><button class="primary" type="submit">검색</button></form><div id="lookupResults" aria-live="polite"></div><button class="manual-link" type="button" onclick="manualBook()">직접 등록 · 표지 사진 추가</button></div>'}
 function setLookupMsg(message){const el=document.getElementById('lookupResults');if(el)el.innerHTML='<p class="lookup-message">'+esc(message)+'</p>'}
 function normalizeISBN(value){return String(value||'').toUpperCase().replace(/[\s-]/g,'')}
 function isISBN(value){return /^(?:\d{9}[0-9X]|\d{13})$/.test(normalizeISBN(value))}
@@ -680,27 +680,59 @@ function normalizeBook(doc){
   return {title:String(edition?.title||doc.title||''),author:(doc.author_name||[]).join(', '),publisher:edition?.publisher?.[0]||'',isbn:normalizeISBN(isbn),pages:0,cover:coverURL(edition?.cover_i||doc.cover_i),year:edition?.publish_date?.[0]||doc.first_publish_year||'',source:'Open Library',edition:!!edition}
 }
 function normalizeISBNBook(book,isbn){return {title:String(book.title||''),author:(book.authors||[]).map(a=>a.name).filter(Boolean).join(', '),publisher:(book.publishers||[]).map(p=>p.name).join(', '),isbn,pages:Number(book.number_of_pages)||0,cover:toHttps(book.cover?.medium||book.cover?.large||book.cover?.small),year:book.publish_date||'',source:'Open Library',edition:true}}
-async function fetchCatalog(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),14000);try{const res=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});if(!res.ok)throw Error('catalog '+res.status);return await res.json()}finally{clearTimeout(timer)}}
+async function fetchJSON(url,timeout){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout||14000);try{const res=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});let body=null;try{body=await res.json()}catch(e){}return {ok:res.ok,status:res.status,body}}finally{clearTimeout(timer)}}
+async function fetchCatalog(url){const r=await fetchJSON(url);if(!r.ok)throw Error('catalog '+r.status);return r.body}
+function isbn13ForQuery(value){const s=normalizeISBN(value);if(/^\d{13}$/.test(s))return s;if(/^\d{9}[\dX]$/.test(s)){const core='978'+s.slice(0,9);let sum=0;for(let i=0;i<12;i++)sum+=Number(core[i])*(i%2===0?1:3);return core+String((10-(sum%10))%10)}return ''}
+function renderLookupResults(results,source,note){
+  bookSearchResults=results;
+  const el=document.getElementById('lookupResults');if(!el)return;
+  el.innerHTML=(note?'<p class="lookup-message">'+esc(note)+'</p>':'')
+    +'<div class="lookup-list">'+results.map((b,i)=>'<button type="button" class="lookup-item" onclick="selectCatalogBook('+i+')"><span class="lookup-cover">'+(safeCover(b.cover)?'<img src="'+safeCover(b.cover)+'" alt="" loading="lazy" onerror="this.remove()">':'')+ico('book')+'</span><span class="lookup-info"><strong>'+esc(b.title)+'</strong><small>'+esc(b.author||'저자 미상')+'</small><small>'+esc([b.publisher,b.year,b.isbn?'ISBN '+b.isbn:''].filter(Boolean).join(' · '))+'</small></span>'+ico('plus')+'</button>').join('')+'</div>'
+    +'<p class="lookup-source">출처: '+esc(source)+' · 판본과 표지를 확인해 주세요.</p>';
+}
+async function searchYes24(q,kind,isbnSearch){
+  const params=new URLSearchParams({q:isbnSearch?(isbn13ForQuery(q)||q):q,mode:isbnSearch?'isbn':kind,limit:'12'});
+  const r=await fetchJSON('/api/books?'+params.toString(),9000);
+  const body=r.body;
+  if(!r.ok||!body||body.ok!==true)return {ok:false,code:(body&&body.code)||('http_'+r.status),results:[]};
+  return {ok:true,results:Array.isArray(body.results)?body.results:[]};
+}
+async function searchOpenLibrary(q,kind,isbnSearch){
+  let results=[];
+  if(isbnSearch){
+    const isbn=normalizeISBN(q);
+    const url='https://openlibrary.org/api/books?'+new URLSearchParams({bibkeys:'ISBN:'+isbn,jscmd:'data',format:'json'});
+    const result=await fetchCatalog(url);const b=result['ISBN:'+isbn];if(b)results=[normalizeISBNBook(b,isbn)];
+  }else{
+    const params=new URLSearchParams({limit:'12',fields:'key,title,author_name,cover_i,first_publish_year,editions,editions.key,editions.title,editions.isbn,editions.cover_i,editions.publisher,editions.publish_date'});
+    if(kind==='title')params.set('title',q);else if(kind==='author')params.set('author',q);else params.set('q',q);
+    if(/[가-힣]/.test(q))params.set('lang','ko');
+    const result=await fetchCatalog('https://openlibrary.org/search.json?'+params);results=(result.docs||[]).map(normalizeBook).filter(b=>b.title);
+  }
+  return results;
+}
 async function lookupBooks(e){
   e.preventDefault();const q=document.getElementById('bookQuery').value.trim(),kind=document.getElementById('searchKind').value;if(!q)return;
   const token=++bookSearchToken;bookSearchResults=[];setLookupMsg('도서 검색 중…');
   const isbnSearch=kind==='isbn'||(kind==='all'&&isISBN(q));
+  if(isbnSearch&&!isISBN(q)){setLookupMsg('ISBN은 10자리 또는 13자리로 입력해 주세요.');return}
+  let note='';
+  /* 1) 예스24 도서 검색 — 서버 프록시(/api/books)가 키를 숨겨 대신 호출해 줍니다. */
   try{
-    let results=[];
-    if(isbnSearch){
-      const isbn=normalizeISBN(q);if(!isISBN(isbn)){setLookupMsg('ISBN은 10자리 또는 13자리로 입력해 주세요.');return}
-      const url='https://openlibrary.org/api/books?'+new URLSearchParams({bibkeys:'ISBN:'+isbn,jscmd:'data',format:'json'});
-      const result=await fetchCatalog(url);const b=result['ISBN:'+isbn];if(b)results=[normalizeISBNBook(b,isbn)];
-    }else{
-      const params=new URLSearchParams({limit:'12',fields:'key,title,author_name,cover_i,first_publish_year,editions,editions.key,editions.title,editions.isbn,editions.cover_i,editions.publisher,editions.publish_date'});
-      if(kind==='title')params.set('title',q);else if(kind==='author')params.set('author',q);else params.set('q',q);
-      if(/[가-힣]/.test(q))params.set('lang','ko');
-      const result=await fetchCatalog('https://openlibrary.org/search.json?'+params);results=(result.docs||[]).map(normalizeBook).filter(b=>b.title);
-    }
+    const y=await searchYes24(q,kind,isbnSearch);
     if(token!==bookSearchToken||!document.getElementById('lookupResults'))return;
-    bookSearchResults=results;
+    if(y.ok&&y.results.length){renderLookupResults(y.results,'YES24');return}
+    note=y.ok?'예스24에서 찾지 못해 Open Library에서 다시 찾았어요.':'예스24 검색을 지금 연결할 수 없어 Open Library에서 찾았어요.';
+  }catch(err){
+    if(token!==bookSearchToken)return;
+    note='예스24 검색을 지금 연결할 수 없어 Open Library에서 찾았어요.';
+  }
+  /* 2) 예스24 결과가 없거나 검색에 실패하면 기존 Open Library 검색으로 자동 폴백 */
+  try{
+    const results=await searchOpenLibrary(q,kind,isbnSearch);
+    if(token!==bookSearchToken||!document.getElementById('lookupResults'))return;
     if(!results.length){setLookupMsg('검색 결과가 없어요. 국내 도서는 일부 검색되지 않을 수 있어요. 직접 등록해 주세요.');return}
-    document.getElementById('lookupResults').innerHTML='<div class="lookup-list">'+results.map((b,i)=>'<button type="button" class="lookup-item" onclick="selectCatalogBook('+i+')"><span class="lookup-cover">'+(safeCover(b.cover)?'<img src="'+safeCover(b.cover)+'" alt="" loading="lazy" onerror="this.remove()">':'')+ico('book')+'</span><span class="lookup-info"><strong>'+esc(b.title)+'</strong><small>'+esc(b.author||'저자 미상')+'</small><small>'+esc([b.publisher,b.year,b.isbn?'ISBN '+b.isbn:''].filter(Boolean).join(' · '))+'</small></span>'+ico('plus')+'</button>').join('')+'</div><p class="lookup-source">출처: Open Library · 판본과 표지를 확인해 주세요.</p>';
+    renderLookupResults(results,'Open Library',note);
   }catch(err){if(token===bookSearchToken)setLookupMsg('검색 서비스에 연결할 수 없어요. 잠시 후 다시 시도하거나 직접 등록해 주세요.')}
 }
 function showBookEntry(){document.getElementById('bookEntryForm').hidden=false;document.getElementById('bookSearchPanel').hidden=true;bookSearchToken++;document.getElementById('dialog').scrollTop=0}
