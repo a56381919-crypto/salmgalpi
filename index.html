@@ -871,7 +871,7 @@ async function refreshShares(force){
   const sig=JSON.stringify([j.owned||[],j.joined||[]]);
   if(sig===shareSig&&!force)return;
   shareSig=sig;shareInfo={owned:j.owned||[],joined:j.joined||[]};
-  if(tab==='clubs'&&activeClub&&!document.getElementById('modal').classList.contains('open'))render();
+  if(tab==='clubs'&&!document.getElementById('modal').classList.contains('open'))render();
 }
 function ownedShareFor(clubId){return (shareInfo.owned||[]).find(s=>s.club_id===clubId)||null}
 function joinedShareFor(c){if(!c||!c.share||c.share.role!=='member')return null;return (shareInfo.joined||[]).find(s=>s.id===c.share.id)||null}
