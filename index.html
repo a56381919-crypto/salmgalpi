@@ -107,7 +107,12 @@ small,.muted{color:var(--muted)}small{font-size:13px}
 .form-card,.goal-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0}
 .form-card label{display:block;font-size:14px;font-weight:600;margin:15px 0 7px}
 .form-card label:first-child{margin-top:0}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd9cd;border-radius:9px;background:#fffefa;color:var(--ink);min-height:44px}
+input,select,textarea{width:100%;max-width:100%;min-width:0;padding:12px;border:1px solid #ddd9cd;border-radius:9px;background:#fffefa;color:var(--ink);min-height:44px}
+/* iOS Safari 날짜 입력: 네이티브 날짜 컨트롤이 최소 너비와 content-box를 강제해 칸 밖으로 삐져나오던 문제를 막는다. 모양만 바꾸고 탭하면 날짜 피커는 그대로 열린다. */
+input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"],input[type="week"]{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;text-align:left}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value,input[type="month"]::-webkit-date-and-time-value,input[type="week"]::-webkit-date-and-time-value{margin:0;text-align:left;min-height:1.2em;min-height:1lh}
+input::-webkit-datetime-edit,input::-webkit-datetime-edit-fields-wrapper,input::-webkit-datetime-edit-text,input::-webkit-datetime-edit-year-field,input::-webkit-datetime-edit-month-field,input::-webkit-datetime-edit-day-field,input::-webkit-datetime-edit-hour-field,input::-webkit-datetime-edit-minute-field,input::-webkit-datetime-edit-meridiem-field{padding:0}
+input::-webkit-calendar-picker-indicator{padding:0;margin:0}
 textarea{min-height:84px;resize:vertical}
 .form-card textarea{line-height:1.6}
 .form-card .check{display:flex;align-items:center;gap:8px;font-weight:400;margin:10px 0}
@@ -117,7 +122,8 @@ textarea{min-height:84px;resize:vertical}
 .danger{color:#ab4a3a}
 .modal{position:fixed;inset:0;display:none;background:#252c2260;z-index:30;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
-.dialog{max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);width:min(100%,540px);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}
+.dialog{max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);width:min(100%,540px);min-width:0;max-width:100%;border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}
+.dialog .form-card{min-width:0;max-width:100%}
 .dialog .close{font-size:27px;padding:0 8px;line-height:1}
 .dialog .form-card{padding:16px}
 .detail-head{display:flex;gap:18px;align-items:center;margin:16px 0}

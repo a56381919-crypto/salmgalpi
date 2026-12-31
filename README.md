@@ -190,6 +190,30 @@
 - 테스트 계정·공유 데이터 모두 정리: 종료 시 `sg_users` 1(`전미경`) · `sg_sessions` 1 · `sg_user_state` 1 · `sg_shared_clubs` 0 · `sg_shared_club_members` 0. 임시 Supabase PAT(vault `SUPABASE_PAT`) 삭제 완료(남은 named secrets 0개).
 - 스크린샷(390px, `/workspace/browser/`): `salmgalpi-share-2026-12-31-owner-share-off.png` · `-owner-share-on.png` · `-owner-members.png` · `-owner-refreshed-code.png` · `-join-modal-empty.png` · `-join-modal-error.png` · `-join-preview.png` · `-member-joined.png` · `-member-progress-b.png` · `-member-update-banner.png` · `-member-share-off.png`.
 
+## 날짜 입력칸 아이폰 삐져나옴 수정 (2026-12-31)
+
+- 제보: "삶갈피 -> 모임날짜 네모상자가 밖으로 삐져나오는 문제가 있어 수정해줘 / 아이폰".
+- 앱 전체에서 `input[type="date"]`가 있는 곳은 두 곳뿐입니다 — 모임 상세 → 책 `기록` 모달의 **모임 날짜**(`#date`, `field('모임 날짜','date',…,'date')`)와 책 등록·책 기록 모달의 **완독일**(`#doneDate`, 독서 상태가 `완독`일 때). 모임 추가·수정 모달에는 날짜 입력칸이 없습니다.
+- 원인: iOS Safari는 날짜 입력칸을 네이티브 메뉴리스트 버튼 모양으로 그리면서, `appearance`가 살아 있으면 ① 기기 언어에서 가장 긴 날짜 문자열만큼의 `min-width`를 강제하고(예: `2027년 12월 31일`) ② `box-sizing: content-box`를 강제합니다(WebKit `RenderThemeIOS`). 그래서 `width:100%`(border-box)여도 padding 12px·border 1px가 폭에 더해져 폼 카드(네모상자) 오른쪽 밖으로 26px(카드 테두리 기준 9px) 넘쳐 보였습니다.
+- 수정(`index.html` `<style>`만, JS·HTML·API·시드·공유 코드 무변경):
+  - 공통 `input,select,textarea`에 `max-width:100%; min-width:0` 추가.
+  - `input[type="date"]`(및 `time`·`datetime-local`·`month`·`week`)에 `-webkit-appearance:none; appearance:none; display:block; box-sizing:border-box; width:100%; max-width:100%; min-width:0; overflow:hidden; text-align:left`. `appearance:none`이 iOS의 최소 너비·content-box·최소 높이 보정을 끄고, 탭하면 날짜 피커는 그대로 열립니다(피커는 `type`에서 오지 그리기에서 오지 않음).
+  - `::-webkit-date-and-time-value{margin:0; text-align:left; min-height:1.2em; min-height:1lh}` — iOS가 가운데 정렬하는 값을 왼쪽으로 맞추고, 빈 값일 때 한 줄 높이를 확보.
+  - `::-webkit-datetime-edit*{padding:0}`, `::-webkit-calendar-picker-indicator{padding:0;margin:0}` — 데스크톱 엔진의 안쪽 여백 1~2px 제거.
+  - `.dialog{min-width:0; max-width:100%}`, `.dialog .form-card{min-width:0; max-width:100%}` — flex 자식이 내용 최소 폭 아래로 줄어들 수 있게.
+
+## 검증 기록 (2026-12-31 · 날짜 입력칸 아이폰 삐져나옴)
+
+- 로컬 목 서버 + Playwright **Chromium 159.0.8154.6**, 360/375/390/430px **224/224 통과**(`work/salmgalpi/verify_date_overflow.py`, `date-overflow-report.json`): 홈 · 모임 목록 · 모임 상세 · 모임 추가(초대 코드) · 모임 수정 · 모임 기록(모임 날짜, 값 있음/빈 값) · 새 책 등록(완독일) · 책 기록 수정(완독일) 모달. 콘솔·페이지 오류 0.
+  - 날짜 입력칸 실측(폭×높이 · 오른쪽 끝 = 폼 카드 내용 오른쪽 끝): 360px `254×44`·307=307 · 375px `269×44`·322=322 · 390px `284×44`·337=337 · 430px `324×44`·377=377 — **넘침 0**(form-card 내용 끝 기준, dialog 내용 끝 기준 모두), 같은 모달의 일반 입력칸(`#portion`/`#title`)과 폭·높이 일치(±0.6px).
+  - 모달 넘침: `.dialog` `scrollWidth-clientWidth` 0, 모달 안 보이는 요소 중 내용 영역 밖으로 나간 것 0, `documentElement.scrollWidth-innerWidth` 0 (모든 모달·모든 폭).
+  - computed style: `appearance none / -webkit-appearance none / box-sizing border-box / min-width 0px / max-width 100% / display block`.
+  - 값 저장 무손상: 모임 날짜 `2027-01-05` → `2027-02-03` 저장 → localStorage 반영 → 새로고침(서버 동기화) 후에도 `2027-02-03` 유지.
+  - 글자 크기 스트레스: 날짜 글자만 24px로 키워도 칸 폭·위치 그대로(넘침 0, 높이 52px).
+- **WebKit 엔진은 이 호스트에 필요한 라이브러리(libgstreamer, libgtk-4, libicu74 등)가 없어 실행하지 못 했습니다**(`engines.webkit.ok=false`). 대신 iOS WebKit의 날짜 컨트롤 동작(네이티브 appearance일 때 `content-box` + 로케일 최소 너비 강제)을 흉내 낸 비교를 4개 폭에서 수행: 수정 전 소스(`git HEAD:index.html`)는 **넘침 26px(카드 테두리 밖 9px) 재현**, 수정 후는 `appearance:none`이라 흉내가 적용되지 않고 **넘침 0**. 실제 아이폰 Safari 실기기 화면 확인은 남아 있습니다.
+- 기존 기능 무손상: 초대 코드 공유 E2E(`verify_share_e2e.py`, 로컬 mock) **55/55 통과**. 변경은 `index.html` `<style>`만(8줄 추가·2줄 수정), `api/`·`supabase/`·4개 모임 49회 시드·공유 코드 변경 없음.
+- 스크린샷(`/workspace/browser/`): `sg-datefix-{360,375,390,430}-link-modal.png`(모임 날짜) · `sg-datefix-390-book-new-modal.png` · `sg-datefix-390-book-edit-modal.png` · `sg-datefix-390-club-add.png` · `sg-datefix-390-club-edit.png` · `sg-datefix-360-link-modal-largefont.png` · `sg-datefix-ios-sim-before-390.png`(수정 전·iOS 흉내 넘침 재현) · `sg-datefix-ios-sim-after-390.png`(수정 후) · 각 폭의 `-home/-clubs/-club-detail/-link-modal-empty`.
+
 ## 폴더 구성
 
 | 파일 | 내용 |
