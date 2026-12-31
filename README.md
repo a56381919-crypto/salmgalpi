@@ -292,6 +292,22 @@
   - 스크린샷(390px, `/workspace/browser/`): `sg-books-390-yes24-results.png` · `sg-books-390-filled-form.png` · `sg-books-390-fallback.png` · `sg-books-390-home.png`.
 - **기존 기능 회귀(로컬 mock)**: 감상칸 자동 문구 제거 `verify_seed_note.py` **25/25**, 회원 탈퇴 UI `verify_delete_ui.py` **27/27**, 모임 초대 코드 공유 `verify_share_e2e.py` **55/55**, 모임 책 선택 `verify_picker.py` 53/57(기능 체크 전부 통과, 4건은 README 에 적힌 기존 목 하네스 `/api/share` 501 콘솔 문제), 날짜칸 CSS `verify_date_overflow.py` 220/224(현재 페이지 CSS 검사는 전부 통과, 4건은 Chromium 이 헤드리스에서 `appearance:none` 만 보고해 '수정 전' 재현 fixture 의 iOS 흉내가 적용되지 않는 기존 환경 문제).
 
+## 검증 기록 (2026-12-31 · 예스24 도서 검색 — 실서버 배포)
+
+- **환경변수**: Vercel `salmgalpi` 프로젝트(`prj_5uWrMPR1CLJSQF53xLfWmJTsAlN4`, 팀 `alicia-bca3`) Environment Variables 에 `YES24_API_KEY`(type `encrypted`, target `production`·`preview`, id `f2sAPzkWpQnraIU5`) 등록. 키 값은 Vercel 에만 있고 저장소·문서·로그·응답 어디에도 없음(응답 문자열에 키 미포함 검증).
+- **배포**: 커밋 `306c4a7` → `main` push, GitHub Vercel 상태 `success`. `GET https://salmgalpi.vercel.app/` **200**, 배포 `index.html` SHA-256 `5b1b0790f83152fb0992c0983da4e6a833efdceded621cebe1a4c7954aa3a9df`(124,894 bytes)이 로컬과 일치. 배포본 정적 파일 미러 39개 **불일치 0·누락 0**.
+- **실서버 API 검증 24/24 통과**(`work/salmgalpi/yes24/verify_books_api_live.py`, `books-api-live-report.json`) — 배포된 `https://salmgalpi.vercel.app/api/books` + 실제 예스24 키:
+  - 제목 `채식주의자`(mode=all, limit=12) → 200 `{ok:true, source:'YES24'}` **12건**. 첫 결과 `{title:'채식주의자', author:'한강 저', publisher:'창비', isbn:'9788936434595', pages:276, cover:'https://image.yes24.com/goods/108422348/L', year:'2022-03-28', source:'YES24', link:'https://www.yes24.com/product/goods/108422348'}`. 모든 결과가 표준 9필드·https 표지/링크·`YYYY-MM-DD` 출간일. (세트 상품 6건은 예스24 쪽에 ISBN13 이 비어 있어 `isbn:''`.)
+  - 저자 `한강`(mode=author) → 12건, 저자에 한강 포함. 제목 `소년이 온다`(mode=title) → 첫 제목에 포함. ISBN13 `9788936434595`(mode=isbn) → 정확히 1건(쪽수·출판사·표지 채움). ISBN10 `8936434594` → ISBN13 변환 조회 1건. limit=3 → 3건. 특수문자 `해리 포터`, `해리 포터 & "아즈카반" #1 + 100%` → 200.
+  - 결과 없음: `ㅇㅈㄷㅇㅈㄷ없는책9988` → **200 `{ok:true, source:'YES24', results:[]}`**, 없는 ISBN `9780000000000` → 200 빈 배열. 빈 검색어 `400 missing_query` · 101자 `400 query_too_long` · `mode=foo` `400 bad_mode` · `mode=isbn&q=12345` `400 invalid_isbn` · `limit=99` `400 bad_limit` · POST `405 method_not_allowed`. 모든 응답에 키·`X-Api-Key`·`process.env` 없음. `GET /api/books.js` 는 서빙되지 않음(400).
+- **실서버 화면 E2E 27/27 통과**(`work/salmgalpi/yes24/verify_books_ui_live.py`, `books-ui-live-report.json`) — 이 샌드박스 Chromium 은 실제 HTTPS 에서 NSS DB 오류로 종료되어, 배포본 정적 파일은 내려받아 로컬 HTTP 미러(39개 SHA 일치)로 서빙하고 `/api/*` 는 **실제 배포 Vercel 함수**로, 표지 이미지·Open Library 요청은 파이썬이 HTTPS 로 받아 전달(테스트 하네스 한정). 임시 계정 `bkui…` 가입 → 확인 후 회원 탈퇴로 삭제(로그인 불가 확인).
+  - 책 등록 모달에서 `채식주의자` 검색 → 결과 카드 12건(실제 표지 이미지 표시), `출처: YES24 · 판본과 표지를 확인해 주세요.`, 폴백 안내 없음.
+  - 첫 결과 선택 → 제목 `채식주의자` · 저자 `한강 저` · 출판사 `창비` · ISBN `9788936434595` · 쪽수 `276` · 표지 `https://image.yes24.com/goods/108422348/L` 자동 채움 + 실제 표지 미리보기 로드 + 토스트 `도서 정보를 불러왔어요. 확인 후 저장해 주세요.` → 저장 후 서버 `GET /api/state` 에 출판사·ISBN·쪽수·표지 반영, 홈에 표시.
+  - 작가 `한강` → 12건(저자에 한강) · 제목 `소년이 온다` → 첫 결과 그 제목 · ISBN `9788936434595` → 1건 선택 시 ISBN `9788936434595`·쪽수 `276`·출판사 `창비` 채움.
+  - 뜻 없는 검색어 `ㅇㅈㄷㅇㅈㄷ없는책9988` → 예스24 0건 → 실제 Open Library 폴백 후 둘 다 0건이라 `검색 결과가 없어요. 국내 도서는 일부 검색되지 않을 수 있어요. 직접 등록해 주세요.` 표시.
+  - 배포 화면 기존 기능: 모임 책 선택 모달 → `모임 시험 책` 선택 시 서버 상태 `reading` 전환 · 모임 탭 초대 코드 공유 영역 · 설정 모달 `회원 탈퇴` 버튼 · 390px 가로 넘침 0 · 앱 JS 콘솔·페이지 오류 0건.
+  - 스크린샷(390px, `/workspace/browser/`): `sg-books-live-390-results.png`(실제 예스24 결과+표지) · `sg-books-live-390-filled-form.png`(자동 채움+표지 미리보기) · `sg-books-live-390-isbn-result.png` · `sg-books-live-390-empty-result.png` · `sg-books-live-390-home.png`.
+
 ## 폴더 구성
 
 | 파일 | 내용 |
