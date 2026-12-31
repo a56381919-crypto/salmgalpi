@@ -20,7 +20,7 @@
 | **책장** | 상태별 필터(읽을 책 / 읽는 중 / 읽은 책) · 제목·저자 검색 · 표지형/목록형 전환 · 책 상세 열기 |
 | **등록** | 새 책 등록 모달 — **도서 검색**(Open Library · 통합/책 제목/작가/ISBN) 또는 직접 등록 (제목·저자·출판사·ISBN·표지 사진/이미지 주소·독서 상태·완독일·전체/읽은 페이지·별점·감상 메모·독서모임 연결) |
 | **목표** | 연도 선택 · 연간 목표 링(달성률/남은 권수) · 목표 수정 · 월별 완독 막대그래프 · 전체/개인/모임 완독 통계 · 올해 읽은 책 |
-| **모임** | 독서모임 카드 · 새 모임 추가/수정/삭제 · 모임 상세의 모임 책장 · 모임 기록(날짜·분량·발제 질문·질문 제출/참석 확인·나눔 기록·독서 상태) |
+| **모임** | 독서모임 카드 · 새 모임 추가/수정/삭제 · **초대 코드로 참여** · 모임 상세의 **모임 공유(초대 코드 켜기·복사·재발급·끄기)** 와 **함께 읽는 멤버 현황** · 모임 책장 · 모임 기록(날짜·분량·발제 질문·질문 제출/참석 확인·나눔 기록·독서 상태) |
 
 ## 주요 동작
 
@@ -64,9 +64,12 @@
 | `POST /api/auth` | `signup`(가입 + **빈 책장** `{demo:false,goals:{},clubs:[],books:[]}`) · `login` · `logout` · `me` · `changePassword` |
 | `GET /api/state` | `Authorization: Bearer <token>` — 최신 기록 불러오기(상태 행이 없으면 빈 책장으로 생성) |
 | `POST /api/state` | `{action:'save', token, data}` 저장 · `{action:'merge', token, data}` 기기 기록 안전 병합(상태 행이 없으면 빈 책장 기준) · `{action:'seed_merge', token}` 기본 일정 병합(**`전미경` 계정 전용**, 다른 계정은 `{ok:false,code:'forbidden'}`) |
+| `GET/POST /api/share` | 모임 초대 코드 공유 — `list`(내가 방장인 공유 + 참여 중인 공유) · `preview`({code} 모임 미리보기, 꺼진/없는 코드는 `not_found`) · `enable`({clubId} 방장 공유 켜기·새 6자리 코드) · `refresh`({clubId} 코드 재발급, 이전 코드 무효) · `disable`({clubId} 공유 끄기) · `join`({code} 참여, 내 기록에 모임·도서 안전 병합) · `leave`({shareId} 나가기, 개인 기록 유지) · `pull`({shareId} 방장이 바꾼 최신 일정·도서 반영) |
 
 - 환경변수(서버에만 존재, 클라이언트 비노출): `SUPABASE_URL`(`https://nwvnwhucpfjuplectnij.supabase.co`), `SUPABASE_SERVICE_ROLE_KEY` — Vercel `salmgalpi` 프로젝트의 production/preview/development에 등록.
-- Supabase 스키마: `supabase/sg-migration-v1.sql` · `supabase/sg-migration-v2-empty-signup.sql`(둘 다 여러 번 실행해도 안전). 기존 `studies`·`hy_*`·`mt_*` 객체는 건드리지 않습니다.
+- Supabase 스키마: `supabase/sg-migration-v1.sql` · `supabase/sg-migration-v2-empty-signup.sql` · `supabase/sg-migration-v3-club-share.sql`(모두 여러 번 실행해도 안전). 기존 `studies`·`hy_*`·`mt_*` 객체는 건드리지 않습니다.
+  - `sg_shared_clubs`(방장 `owner_user_id`, `club_id`, `invite_code` unique 6자리, `club_snapshot`, `is_active` 기본 false, `snapshot_updated_at`) · `sg_shared_club_members`(`shared_club_id`, `user_id`, `display_name`, `role` owner/member, `progress_snapshot`, `joined_at`) — RLS 활성화, `anon`/`authenticated` 권한 0, `service_role`만 접근.
+  - v3 RPC(모두 `security definer`, `service_role` 전용): `sg_share_list` · `sg_share_preview` · `sg_share_enable` · `sg_share_refresh_code` · `sg_share_disable` · `sg_share_join` · `sg_share_pull` · `sg_share_leave` 와 내부 도우미(`sg_share_random_code`·`sg_share_normalize_code`·`sg_share_local_club_id`·`sg_share_snapshot_from_state`·`sg_share_progress_from_state`·`sg_share_sync_after_save`·`sg_share_merge_into_state`·`sg_share_members_json`·`sg_share_json`). `sg_state_save`·`sg_state_merge`·`sg_state_merge_seed`는 저장 직후 `sg_share_sync_after_save`로 방장 공유 스냅샷과 내 멤버십 진행 상태를 자동 갱신합니다.
   - `sg_users` · `sg_sessions` · `sg_user_state` — RLS 활성화, `anon`/`authenticated` 권한 0, `service_role`만 접근.
   - RPC(모두 `security definer`, `service_role` 전용): `sg_auth_signup` · `sg_auth_login` · `sg_auth_logout` · `sg_auth_me` · `sg_change_password` · `sg_state_get` · `sg_state_save` · `sg_state_merge` · `sg_state_merge_seed`(전미경 전용) · 내부 `sg_seed_state` · `sg_empty_state` · `sg_merge_state` · `sg_auth_user`.
 - 기본 일정 원본: `supabase/sg-seed-2027.json` (4개 모임 · 49권 — 48회 도서 + `namu12 글쓰기 모임`). `sg_seed_state()`로 내장되어 있으며 `전미경` 계정 전용입니다.
@@ -167,13 +170,33 @@
   - 전체 흐름: `지금 읽고 있는 책`에서 `✓ 완독` → 확인 → `최근 읽은 책` 맨 앞 등장(3권 유지) → 토스트 `되돌리기` → `지금 읽고 있는 책` 맨 앞 복귀·`최근 읽은 책` 원래 3권으로 원복.
 - 스크린샷(390px, `/workspace/browser/`): `salmgalpi-undo-toast-2026-12-29-390.png`(완독 직후 `되돌리기` 버튼 토스트), `salmgalpi-undo-toast-long-2026-12-29-390.png`(긴 제목), `salmgalpi-home-recent-2026-12-29-390.png`(읽기를 기다리는 책 + 최근 읽은 책 3권), 같은 이름의 `-full.png`.
 
+## 모임 초대 코드 공유 (2026-12-31)
+
+- **기본값은 공유 꺼짐(OFF)**. 방장이 모임 상세에서 `모임 공유 켜기 · 초대 코드 만들기`를 누를 때만 6자리 코드가 생깁니다. 코드는 헷갈리는 `0/O/1/I`를 뺀 영문 대문자+숫자(32글자 × 6 = 32억 조합)이고, 코드로만 찾을 수 있습니다(모임 전체 검색 없음).
+- **초대 코드로 참여**: `모임 → ＋ 모임`(모임 추가) 모달의 첫 영역 `초대 코드로 참여` — 입력란은 소문자·공백·기호를 대문자 6자리로 자동 정리하고, `찾기`를 누르면 모임 미리보기 카드(모임명, 연도, 도서 수, 함께 읽는 멤버 수, 다가오는 일정 3회 + D-day 배지)를 보여 줍니다. `참여하기`를 누르면 내 `sg_user_state`에 모임(로컬 id `sh`+12자리, `share{id, role:'member', clubId, snapAt}`)과 그 모임 도서가 **중복 없이 안전하게 병합**됩니다(같은 책 id가 있으면 개인 상태·쪽·별점·메모·감상·질문·나눔은 그대로 두고 빈 서지 정보와 이 모임 링크의 날짜·분량만 맞춤). 없는 코드·꺼진 코드는 같은 `not_found`로 안내합니다.
+- **모임 상세(방장)**: `모임 공유` 카드 — `공유 중` 배지·참여 인원, 초대 코드 크게 보기(`3 U 5 K L H`), `복사`, `코드 재발급`(기존 코드 즉시 무효), `공유 끄기`. 끄면 코드 조회·참여·pull이 모두 차단(멤버 기록은 보존, 다시 켜면 새 코드 발급).
+- **함께 읽는 멤버 현황**(방장·참여자 모두): 멤버별(방장 먼저, 나 표시) `완독 x/N · 읽는 중 y` 요약·진행 바와 도서별 상태 배지(읽을 책/읽는 중/완독)·쪽/%만 표시합니다. 개인 메모·감상·발제 질문·나눔 기록·다른 책장은 **절대 담기지 않습니다**(`club_snapshot`은 이름·연도·서지·일정만, `progress_snapshot`은 상태·쪽·%·갱신 시각만).
+- **진행 상태 동기화**: 방장·참여자가 책 상태/쪽을 저장하면(`POST /api/state save`) 서버의 `sg_state_save`가 `sg_share_sync_after_save`를 호출해 `progress_snapshot`을 자동 갱신합니다. 상세 화면 새로고침(`새로고침`)이나 화면 복귀·저장 후에 서로의 현황이 반영됩니다.
+- **방장 일정·도서 변경**: 방장이 모임 이름·연도·책·일정(날짜·분량)을 고치면 저장 시 `club_snapshot`이 갱신되고 `snapshot_updated_at`이 오릅니다. 참여자 상세에 `방장이 일정·도서를 업데이트했어요` 배너와 `최신 일정 반영` 버튼이 뜨며, 누르면 새 일정·도서만 병합(내 상태·쪽·메모·나눔 기록 유지)합니다.
+- **모임 나가기**(참여자): 공유 멤버십만 해제합니다. 지금까지의 책과 독서 기록은 내 책장에 개인 모임으로 그대로 남습니다. 방장이 모임을 삭제하면 공유·멤버십도 자동 정리됩니다.
+
+## 검증 기록 (2026-12-31 · 모임 초대 코드 공유)
+
+- 커밋 `b1d8c29`(초대 코드 공유·참여 기능) → `bac502f`(모임 목록 공유 인원 즉시 갱신) → `a7e5c86`(모임 탭 진입 시 공유 정보 새로 불러오기) → `9cdf48a`(미리보기 줄바꿈) → `main` push, Vercel 자동 배포 READY, 배포 `index.html` SHA-256 `7a9268c17d185c95e959876792a4ae67e907b15af5892e0c626e87ffaeafa635`(115,655 bytes)이 로컬과 일치, 배포 미러 정적 파일 39개 불일치 0·누락 0.
+- 마이그레이션 `supabase/sg-migration-v3-club-share.sql`을 실제 Supabase `nwvnwhucpfjuplectnij`에 2회 연속 적용 성공(재실행 안전). `sg_shared_clubs`·`sg_shared_club_members` RLS 활성화 + `service_role` 전용 정책 1개씩, 신규 `sg_share_*` 함수 17개 모두 `anon`/`authenticated` 실행 불가 · `service_role` 가능.
+- 실제 배포 API + 실제 Supabase 검증 **72/72 통과**(`work/salmgalpi/verify_share_api_live.py`, `verify-share-api-live-report.json`): A 코드 발급(6자리, `0/O/1/I` 없음) · 스냅샷 필드가 `id/title/author/publisher/isbn/cover/pages/date/portion`뿐이고 다른 모임 책 `bk3`·메모·질문·나눔·별점·상태 없음 · 잘못된 코드 `not_found` · 짧은/애매한 코드 `bad_code` · 토큰 없음 `unauthorized` · 소문자·공백 코드 미리보기 정상 · 미리보기에 방장 아이디·비밀 없음 · 참여 시 `mybook+bk1+bk2`만 병합(비밀 책 없음) · B 개인 책 그대로 · bk1 개인 메모/질문 빈 값 · 멤버 목록 `방장+나`(초대 코드는 참여자에게 미노출) · B 진행(읽는 중 52/208 25%)이 A에게 보이고 진행 스냅샷 키는 `status/page/pages/pct/updated_at`뿐 · B 메모·나눔은 A에게 미노출 · A 진행(완독 100%·40%)과 일정 변경(2027-01-08)이 B에게 보이고 `snapshot_updated_at` 증가 · B pull 후 날짜만 반영·개인 상태/쪽/메모/나눔 유지·중복 0 · 재참여 멱등(idempotent) · DB `club_snapshot`·`progress_snapshot`에 개인 필드 0건 · 재발급 후 이전 코드 `not_found`·새 코드 정상 · 공유 끄기 후 미리보기·참여·pull 모두 차단 · 방장은 pull 불가(`forbidden`)·나가기 불가(`owner_use_disable`) · 나가기 후 멤버 1명·내 책 유지 · 방장 모임 삭제 시 공유 자동 삭제.
+- 실제 배포 UI 검증(배포 미러 + 실제 배포 API, 390px, Playwright) **55/55 통과**(`work/salmgalpi/verify_share_e2e.py`, `share-ui-live-report.json`, 콘솔·페이지 오류 0): 모임 추가 모달 `초대 코드로 참여` · 소문자 입력 대문자 변환·공백 제거·6자리 제한 · 잘못된/짧은 코드 친절한 오류 · 미리보기 카드(모임명·도서 2권·멤버 1명·다가오는 일정·D-day) · 미리보기·B 화면·B 상태 JSON·B 저장 기록 어디에도 A의 비밀 메모·책·다른 모임 없음 · 참여 후 상세 이동·멤버 현황(방장/나)·모임 나가기 버튼 · B가 책 상세에서 읽는 중 52쪽·개인 감상 저장 → 멤버 현황 `52/208쪽 · 25%` · A 새로고침 후 모임 카드 `함께 2명`·B 진행 확인·B 메모 미노출 · A 일정 변경·완독 처리 → B 업데이트 배너·`최신 일정 반영` 후 날짜 반영·B 개인 기록 유지 · A 코드 재발급(이전 코드 차단) · A 공유 끄기 → B `공유를 꺼 두었어요` 안내·멤버 현황 숨김 · B 나가기 후 모임·책 유지·멤버십 해제 · A 다시 켜기 → 새 코드 → B 재참여 중복 0.
+- 데이터 무손상: `전미경` 계정(`c9a0c1e0-6b69-4071-9bc6-4219c7cc6900`) `sg_user_state` md5 `df5152858edfa841e3e99d1c70396032`·모임 4개·책 49권·`updated_at 2026-12-30 04:58:54 UTC` 적용 전후 동일. 다른 테이블 동일: `studies` 3 · `hy_families` 1 · `hy_sessions` 4 · `hy_planner_state` 1 · `mt_members` 4 · `mt_messages` 198 · `mt_sessions` 13.
+- 테스트 계정·공유 데이터 모두 정리: 종료 시 `sg_users` 1(`전미경`) · `sg_sessions` 1 · `sg_user_state` 1 · `sg_shared_clubs` 0 · `sg_shared_club_members` 0. 임시 Supabase PAT(vault `SUPABASE_PAT`) 삭제 완료(남은 named secrets 0개).
+- 스크린샷(390px, `/workspace/browser/`): `salmgalpi-share-2026-12-31-owner-share-off.png` · `-owner-share-on.png` · `-owner-members.png` · `-owner-refreshed-code.png` · `-join-modal-empty.png` · `-join-modal-error.png` · `-join-preview.png` · `-member-joined.png` · `-member-progress-b.png` · `-member-update-banner.png` · `-member-share-off.png`.
+
 ## 폴더 구성
 
 | 파일 | 내용 |
 | --- | --- |
 | `index.html` | 화면·스타일·스크립트 전체 (단일 파일, 로그인·서버 동기화·Open Library 도서 검색 포함) |
-| `api/` | Vercel Serverless 함수 — `_lib.js`(공용), `auth.js`(계정), `state.js`(기록 동기화·병합) |
-| `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-migration-v2-empty-signup.sql`(빈 가입 전환 · 시드 전용 차단), `sg-seed-2027.json`(기본 일정 원본) |
+| `api/` | Vercel Serverless 함수 — `_lib.js`(공용), `auth.js`(계정), `state.js`(기록 동기화·병합), `share.js`(모임 초대 코드 공유) |
+| `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-migration-v2-empty-signup.sql`(빈 가입 전환 · 시드 전용 차단), `sg-migration-v3-club-share.sql`(모임 초대 코드 공유·참여), `sg-seed-2027.json`(기본 일정 원본) |
 | `covers/` | 2027 독서모임 도서 표지 29장(나무 9 · 한국사 10 · Mama Bear 9 · 숲티처 1) |
 | `manifest.json` | 홈 화면 앱 정보 (이름·아이콘·테마 색) |
 | `icons/` | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`, `favicon.ico` |
