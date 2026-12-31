@@ -33,7 +33,7 @@
   - 저장 공간이 부족하면 저장하지 않고 표지를 줄이거나 백업 후 정리하라는 안내를 보여 줍니다.
 - **완독 버튼**(홈 `지금 읽고 있는 책` 카드 · 책장 목록형): `reading` 카드 오른쪽 위의 `✓ 완독` 을 누르면 책 상세를 열지 않고(`event.stopPropagation()`) 바로 `status: 'done'`, `doneDate`(비어 있으면 오늘, 있으면 유지), 전체 페이지가 있으면 `page = pages` 로 바꾸고 `save()` 로 동기화한 뒤 홈을 다시 그립니다. 토스트 `『책 제목』 완독! 읽은 책으로 옮겼어요.`
 - **모임 상세**: 모임별 책 목록을 날짜 순으로 보여 주고, `기록` 에서 모임 날짜·읽을 분량·발제 질문·제출/참석 여부·나눔 기록·독서 상태를 편집합니다.
-- **설정(⚙)**: 내 계정·동기화 상태, 기록 백업 다운로드(`salmgalpi-backup-YYYY-MM-DD.json`, 서버에도 저장), 백업 파일 불러오기(형식 검증 후 교체·서버에도 저장), **2027 독서모임 일정 불러오기(4개 모임 · 49회)** (`전미경` 계정에서만 표시) — 빠진 일정만 기존 책을 건드리지 않고 병합, 책장 전체 비우기, 비밀번호 변경, 로그아웃.
+- **설정(⚙)**: 내 계정·동기화 상태, 기록 백업 다운로드(`salmgalpi-backup-YYYY-MM-DD.json`, 서버에도 저장), 백업 파일 불러오기(형식 검증 후 교체·서버에도 저장), **2027 독서모임 일정 불러오기(4개 모임 · 49회)** (`전미경` 계정에서만 표시) — 빠진 일정만 기존 책을 건드리지 않고 병합, 책장 전체 비우기, 비밀번호 변경, 로그아웃, **회원 탈퇴**(맨 아래 연한 붉은 위험 영역 → 확인 모달에서 현재 비밀번호 확인 후 영구 탈퇴).
 
 ## 글씨체
 
@@ -61,7 +61,7 @@
 
 | 엔드포인트 | 동작 |
 | --- | --- |
-| `POST /api/auth` | `signup`(가입 + **빈 책장** `{demo:false,goals:{},clubs:[],books:[]}`) · `login` · `logout` · `me` · `changePassword` |
+| `POST /api/auth` | `signup`(가입 + **빈 책장** `{demo:false,goals:{},clubs:[],books:[]}`) · `login` · `logout` · `me` · `changePassword` · `deleteAccount`(회원 탈퇴 — 로그인 토큰 + 현재 `password` 재검증 후 내 계정 삭제. 성공 `{ok:true}`, 토큰 없음/만료 `401 unauthorized`, 비밀번호 누락 `400 password_required`, 비밀번호 틀림 `403 wrong_password`) |
 | `GET /api/state` | `Authorization: Bearer <token>` — 최신 기록 불러오기(상태 행이 없으면 빈 책장으로 생성) |
 | `POST /api/state` | `{action:'save', token, data}` 저장 · `{action:'merge', token, data}` 기기 기록 안전 병합(상태 행이 없으면 빈 책장 기준) · `{action:'seed_merge', token}` 기본 일정 병합(**`전미경` 계정 전용**, 다른 계정은 `{ok:false,code:'forbidden'}`) |
 | `GET/POST /api/share` | 모임 초대 코드 공유 — `list`(내가 방장인 공유 + 참여 중인 공유) · `preview`({code} 모임 미리보기, 꺼진/없는 코드는 `not_found`) · `enable`({clubId} 방장 공유 켜기·새 6자리 코드) · `refresh`({clubId} 코드 재발급, 이전 코드 무효) · `disable`({clubId} 공유 끄기) · `join`({code} 참여, 내 기록에 모임·도서 안전 병합) · `leave`({shareId} 나가기, 개인 기록 유지) · `pull`({shareId} 방장이 바꾼 최신 일정·도서 반영) |
@@ -234,12 +234,42 @@
   - 콘솔·페이지 오류 0.
 - 회귀: 초대 코드 공유 E2E(`verify_share_e2e.py`, 로컬 mock) **55/55 통과**. `verify_picker.py` 는 기능 체크 전부 통과(53/57)이고 4건은 이번 변경과 무관한 기존 목 하네스 문제(`/api/share` 를 라우트하지 않아 `applyServerState → refreshShares()` 의 POST 가 501 콘솔 오류로 찍힘, 공유 기능 추가 이후 공통)입니다.
 
+## 회원 탈퇴 (2026-12-31)
+
+- **설정(⚙) 맨 아래 `회원 탈퇴`**: 기존 카드들과 구분되는 연한 붉은 위험 영역(`.danger-zone`, 테두리 `#e6cbc1`·제목/버튼 글자 `#ab4a3a`)에 버튼을 둡니다.
+- 버튼을 누르면 **확인 모달(2중 확인)**: 경고문 *"탈퇴하면 내 독서 기록·책장·직접 만든 모임·공유 코드가 모두 삭제되며 되돌릴 수 없어요. 공유 모임에 참여 중인 다른 분의 책장 사본은 그대로 남아요."*, **현재 비밀번호** 입력칸(`type="password"`, 필수), `취소`(모달 닫기) / `영구 탈퇴`(빨간 버튼 `#ab4a3a`).
+- **API `POST /api/auth {action:'deleteAccount', token, password}`** (`api/auth.js` + `api/_lib.js` `restDelete`·`withStatus`):
+  1. 토큰으로 `sg_auth_me` → `user_id`·`username` 확인(없거나 만료면 `401 unauthorized`).
+  2. `password` 누락 시 `400 password_required`.
+  3. `sg_auth_login(username, password)`로 **비밀번호 재검증** — 틀리면 `403 wrong_password`(계정·세션·기록 그대로). 성공 시 발급되는 검증용 세션은 삭제가 실패한 경우에만 `sg_auth_logout`으로 정리합니다(삭제 성공 시 `sg_users` cascade로 함께 사라짐).
+  4. `DELETE /rest/v1/sg_users?id=eq.<user_id>&select=id`(service_role) → FK `ON DELETE CASCADE`로 `sg_sessions`·`sg_user_state`·`sg_shared_clubs`(초대 코드)·`sg_shared_club_members` 자동 정리. 멤버가 자기 책장에 가져간 사본(자기 `sg_user_state`)은 그대로 남습니다.
+  5. 응답 `{ok:true}` 또는 `{ok:false, code}`만 반환하며 비밀번호·토큰·내부 DB 정보는 담지 않습니다.
+- **성공 화면**: `localStorage`의 토큰(`sg_token_v1`)·로컬 기록(`reading-seasons-v1`)·소유자(`sg_owner_v1`)·병합 확인 표시를 지우고 메모리 상태를 초기화한 뒤 로그인 화면으로 돌아가 토스트 `회원 탈퇴가 완료됐어요.` 를 보여 줍니다. 로컬 기록을 지웠으므로 다음에 다른 계정으로 로그인해도 예전 기기 기록 병합 안내가 뜨지 않습니다.
+- **비밀번호 오류**: 모달 유지 + `비밀번호가 맞지 않아요.`(입력칸 비우고 다시 포커스), 빈 비밀번호는 `현재 비밀번호를 입력해 주세요.`, 그 밖의 오류는 `탈퇴 처리에 실패했어요. 잠시 후 다시 시도해 주세요.`
+
+## 검증 기록 (2026-12-31 · 회원 탈퇴)
+
+- 커밋 `4e36843`(회원 탈퇴 기능) → `main` push, GitHub Vercel 상태 `success`("Deployment has completed"), 배포 `index.html` SHA-256 `ead9ce925be5f44878e87e45253e9a04113a2b9068bba5a83d2164221bdd6f1f`(122,946 bytes)이 로컬과 일치, 배포 미러 정적 파일 39개 불일치 0·누락 0. `GET /` 200.
+- **실제 배포 API + 실제 Supabase 검증 38/38 통과**(`work/salmgalpi/verify_delete_api_live.py`, `verify-delete-api-live-report.json`) — 테스트 전용 임시 계정 `delowner1611`(방장)·`delmember1611`(멤버):
+  - `deleteAccount` 무토큰 → HTTP 401 `unauthorized`, 가짜 토큰 → 401, 비밀번호 누락 → 400 `password_required`, 틀린 비밀번호 → 403 `wrong_password`(응답 키 `ok`·`code`만, 입력 비밀번호 미포함). 틀린 뒤에도 A 계정·기록·공유 그대로(`me` ok·state 책 1권·공유 1개).
+  - 정상 비밀번호 → HTTP 200 `{ok:true}`. 직후 첫 세션·다른 기기 세션 모두 `me` unauthorized, state 읽기/저장 unauthorized, 같은 아이디 로그인 `invalid_credentials`, 같은 아이디로 재가입하면 행이 완전히 지워져 가입 가능(그 프로브 계정도 즉시 `deleteAccount`로 삭제).
+  - 방장 탈퇴 후: 멤버 B의 공유 목록 `joined` 0개(공유 모임·멤버십 cascade 정리), 이전 초대 코드 `not_found`, B는 계속 로그인 상태이며 자기 책(`mybook`)과 가져간 사본(`bk1` 제목·일정 유지, 방장 비밀 메모 없음) 그대로.
+  - 남은 멤버 계정 B도 `deleteAccount` → `{ok:true}`, 토큰 무효, 로그인 불가. 종료 후 테스트 계정 3개 모두 로그인 `invalid_credentials` 확인.
+- **UI 검증(Playwright 390px) — 로컬 목 27/27 · 배포 미러+실제 배포 API 27/27 통과**(`work/salmgalpi/verify_delete_ui.py`, `delete-ui-local-report.json`·`delete-ui-live-report.json`):
+  - 설정 모달 마지막 카드가 위험 영역(`#fdf6f2` 바탕·테두리 `rgb(230,203,193)`·제목/버튼 글자 `rgb(171,74,58)`)이고 그 안에 `회원 탈퇴` 버튼. 390px 가로 넘침 없음.
+  - 확인 모달: 제목 `회원 탈퇴`, 경고문 문구가 요구 문장과 정확히 일치, `#delPw` `type=password`·`required`, `취소` / `영구 탈퇴`(바탕 `rgb(171,74,58)`·흰 글자). `취소` → 모달 닫힘·로그인 유지·계정 살아 있음.
+  - 빈 비밀번호 → `현재 비밀번호를 입력해 주세요.`(요청 없음), 틀린 비밀번호 → `비밀번호가 맞지 않아요.`(모달 유지·입력칸 비움·계정/기록 유지).
+  - 정상 탈퇴 → 로그인 화면 복귀, 토스트 `회원 탈퇴가 완료됐어요.`, `sg_token_v1`·`reading-seasons-v1`·`sg_owner_v1`·`sg_merge_ok_v1_<아이디>` 모두 삭제, 모달 닫힘, 이전 토큰 `me`/state `unauthorized`, 같은 아이디 API·UI 로그인 모두 `아이디 또는 비밀번호가 맞지 않아요.`.
+  - 앱 JS 콘솔·페이지 오류 0건. (HTTP 403 오류 응답 1건에 대해 Chromium이 자동으로 남기는 네트워크 로그 `Failed to load resource … 403` 만 있고, 의도한 오류 응답입니다.)
+- **`전미경` 계정 무손상**: `deleteAccount`는 호출자 토큰의 `user_id` 행 하나만 `DELETE`합니다(다른 사용자 id를 인자로 받지 않음). 검증 후 가입 프로브 `signup:전미경` → `username_taken`(계정 존재 확인), 테스트 계정들 모두 로그인 불가. (SUPABASE_PAT 미사용으로 `sg_user_state` md5 직접 조회는 하지 않음.)
+- 스크린샷(390px, `/workspace/browser/`): `sg-delete-local-*`·`sg-delete-live-*` — `-settings-bottom.png`(설정 맨 아래 위험 영역) · `-confirm-modal.png`(확인 모달) · `-wrong-password.png`(비밀번호 오류) · `-after-delete-login.png`(탈퇴 후 로그인 화면+토스트) · `-login-deleted-error.png`(삭제된 아이디 로그인 불가).
+
 ## 폴더 구성
 
 | 파일 | 내용 |
 | --- | --- |
 | `index.html` | 화면·스타일·스크립트 전체 (단일 파일, 로그인·서버 동기화·Open Library 도서 검색 포함) |
-| `api/` | Vercel Serverless 함수 — `_lib.js`(공용), `auth.js`(계정), `state.js`(기록 동기화·병합), `share.js`(모임 초대 코드 공유) |
+| `api/` | Vercel Serverless 함수 — `_lib.js`(공용 RPC·REST DELETE `restDelete`·`withStatus`), `auth.js`(계정·회원 탈퇴), `state.js`(기록 동기화·병합), `share.js`(모임 초대 코드 공유) |
 | `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-migration-v2-empty-signup.sql`(빈 가입 전환 · 시드 전용 차단), `sg-migration-v3-club-share.sql`(모임 초대 코드 공유·참여), `sg-migration-v4-clean-seed-notes.sql`(시드 책 note 자동 문구 제거 · 선택 적용), `sg-seed-2027.json`(기본 일정 원본) |
 | `covers/` | 2027 독서모임 도서 표지 29장(나무 9 · 한국사 10 · Mama Bear 9 · 숲티처 1) |
 | `manifest.json` | 홈 화면 앱 정보 (이름·아이콘·테마 색) |
