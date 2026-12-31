@@ -339,6 +339,65 @@ body.authed .auth{display:none}
 .intro h1{word-break:keep-all}
 .intro>button,.intro>.row{flex-shrink:0;white-space:nowrap}
 .group-list{gap:7px}
+
+/* 모임 초대 코드 공유 */
+.share-card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin:0 0 18px}
+.share-card.on{background:#eef1e6;border-color:#cfd9c6}
+.share-title{display:flex;align-items:center;gap:7px;font:600 17px var(--ridi);color:var(--green)}
+.share-title .icon{width:18px;height:18px}
+.share-on{display:inline-flex;align-items:center;min-height:20px;padding:2px 8px;border-radius:100px;background:var(--green);color:#fff;font:600 11.5px/1 var(--ridi);white-space:nowrap}
+.share-help{margin:9px 0 12px;line-height:1.65}
+.share-enable{width:100%}
+.share-code-row{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.share-code{flex:1;text-align:center;font:700 30px/1 Georgia,var(--ridi);letter-spacing:9px;padding:13px 4px 13px 13px;background:#fffdf7;border:1px dashed #b9c7ae;border-radius:12px;color:var(--green);user-select:all;-webkit-user-select:all;white-space:nowrap}
+.share-actions{display:flex;gap:8px;margin-top:10px}
+.share-actions .secondary{flex:1;font-size:13px;min-height:40px;padding:8px 10px;font-family:var(--ridi)}
+.share-or{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:var(--muted);font-size:13px;font-family:var(--ridi)}
+.share-or:before,.share-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.join-card h3{margin-bottom:2px;font-family:var(--serif)}
+.join-card .share-help{margin:6px 0 10px}
+.join-err{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f7e6e1;color:#9a4537;font-size:13px;line-height:1.55}
+.preview-card{margin-top:12px;border:1px solid #d6deca;background:#f2f5ea;border-radius:13px;padding:13px}
+.preview-top{display:flex;gap:12px;align-items:center}
+.preview-top .club-icon{width:44px;height:44px;border-radius:11px}
+.preview-top .club-icon .icon{width:19px;height:19px}
+.preview-info{min-width:0;flex:1}
+.preview-info strong{display:block;font:600 17px var(--ridi);color:var(--green);line-height:1.35;overflow-wrap:anywhere}
+.preview-info small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.preview-sched{margin-top:11px;padding-top:10px;border-top:1px solid #d9e1d0}
+.preview-sched .eyebrow{display:block;margin-bottom:4px}
+.preview-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:14px/1.5 var(--ridi);padding:2px 0}
+.preview-row .nowrap{font-family:Georgia,serif;color:var(--green);font-size:13px}
+.preview-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.preview-note{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.55}
+.preview-join{width:100%;margin-top:11px}
+.share-update{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#efe5d5;border-radius:12px;padding:10px 13px;margin:0 0 12px;font:14px/1.5 var(--ridi);color:#7b5636}
+.share-update .secondary{flex-shrink:0;min-height:36px;padding:6px 12px;font-size:13px}
+.member-lead{margin:-6px 0 12px}
+.member-card{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:0 14px;margin-bottom:9px}
+.member-card summary{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 0;cursor:pointer;list-style:none;font-family:var(--ridi)}
+.member-card summary::-webkit-details-marker{display:none}
+.member-card summary:after{content:"▾";color:var(--muted);font-size:13px;width:14px;text-align:center;flex-shrink:0}
+.member-card[open] summary:after{content:"▴"}
+.member-name{font:600 16px var(--ridi);color:var(--ink)}
+.member-stat{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.role-badge{display:inline-flex;align-items:center;min-height:19px;padding:2px 7px;border-radius:100px;background:#e7ebdc;color:var(--green);font:600 11px/1 var(--ridi);white-space:nowrap}
+.role-badge.me{background:#efe5d5;color:#8a5f3f}
+.member-card .progress{height:5px;margin:0 0 10px}
+.member-books{border-top:1px solid var(--line);padding:4px 0 10px}
+.mbook{display:flex;align-items:center;gap:8px;padding:6px 0;font:14px/1.45 var(--ridi);border-bottom:1px dotted #ece7db}
+.mbook:last-child{border-bottom:0}
+.mbook-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbook-pct{flex-shrink:0;font-size:12px;color:var(--muted);white-space:nowrap}
+.spill{display:inline-flex;align-items:center;min-height:20px;padding:2px 8px;border-radius:100px;font:600 11.5px/1 var(--ridi);white-space:nowrap;flex-shrink:0;background:#eeeadf;color:#75735f}
+.spill.reading{background:#dde6d3;color:var(--green)}
+.spill.done{background:var(--green);color:#fff}
+.share-leave{width:100%;margin:6px 0 8px;font-size:13.5px}
+@media(max-width:640px){
+.share-card{padding:15px 14px}
+.share-code{font-size:26px;letter-spacing:7px}
+.member-stat{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -418,6 +477,7 @@ let token=lsGet(TOKEN_KEY)||'',username='',serverStamp='';
 let syncTimer=null,syncBusy=false,syncDirty=false,syncState='saved';
 let pendingLocalMerge=null,authModeNow='login',authBusy=false;
 let tab='home',filter='todo',search='',listMode=false,year=currentYear,activeClub=null,clubFilter='',rating=0,coverDraft='',coverToken=0,coverLoading=false,bookSearchToken=0,bookSearchResults=[],pickerClub='',pickerQuery='';
+let shareInfo={owned:[],joined:[]},shareSig='',joinPreview=null,joinError='',joinBusy=false,shareBusy=false;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeCover=x=>((/^https?:\/\//i.test(x||'')||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x||'')||/^covers\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(x||''))?esc(x):'');
 const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){ok=false;toast('저장 공간이 부족해요. 표지를 줄이거나 백업 후 정리해 주세요.');}if(ok&&token)scheduleSync();return ok};
@@ -489,17 +549,35 @@ function goalPage(){
 }
 
 function clubsPage(){
-  return '<div class="intro"><div><h1>함께 읽는 시간</h1><p>독서모임별로 책과 일정을 모아 보세요.</p></div><button class="primary" onclick="editClub()">＋ 모임</button></div><div class="club-grid">'
-  +(data.clubs.length?data.clubs.map(c=>{let bs=data.books.filter(b=>b.links?.some(l=>l.club===c.id)),d=bs.filter(b=>b.status==='done').length;return '<button class="club-card" onclick="openClub(\''+c.id+'\')"><span class="club-icon">'+ico('users')+'</span><div class="info"><h3>'+esc(c.name)+'</h3><small>'+esc(c.year)+'년 · '+d+' / '+bs.length+'권 완독</small>'+progress(bs.length?d/bs.length*100:0)+'</div>'+ico('chevron')+'</button>'}).join(''):empty('나의 독서모임을 만들어 보세요.','editClub()','모임 만들기'))
+  return '<div class="intro"><div><h1>함께 읽는 시간</h1><p>독서모임별로 책과 일정을 모아 보세요.<br class="mobile-only"> 방장에게 받은 <b>초대 코드</b>로 참여할 수도 있어요.</p></div><button class="primary" onclick="editClub()">＋ 모임</button></div><div class="club-grid">'
+  +(data.clubs.length?data.clubs.map(c=>{let bs=data.books.filter(b=>b.links?.some(l=>l.club===c.id)),d=bs.filter(b=>b.status==='done').length;const isMember=!!(c.share&&c.share.role==='member');const sh=isMember?joinedShareFor(c):ownedShareFor(c.id);const shared=sh&&sh.is_active;return '<button class="club-card" onclick="openClub(\''+c.id+'\')"><span class="club-icon">'+ico('users')+'</span><div class="info"><h3>'+esc(c.name)+'</h3><small>'+esc(c.year)+'년 · '+d+' / '+bs.length+'권 완독'+(shared?' · 함께 '+shareMemberCount(sh)+'명':'')+'</small>'+progress(bs.length?d/bs.length*100:0)+'</div>'+ico('chevron')+'</button>'}).join(''):empty('모임을 만들거나, 방장에게 받은 초대 코드로 참여해 보세요.','editClub()','＋ 모임 추가'))
   +'</div>';
 }
 
-function openClub(id){tab='clubs';activeClub=id;render();window.scrollTo(0,0)}
+function openClub(id){tab='clubs';activeClub=id;render();window.scrollTo(0,0);refreshShares()}
 
 function clubDetail(){
   let c=data.clubs.find(c=>c.id===activeClub);if(!c)return clubsPage();
   let bs=data.books.filter(b=>b.links?.some(l=>l.club===c.id)).sort((a,b)=>(a.links.find(l=>l.club===c.id).date||'9999').localeCompare(b.links.find(l=>l.club===c.id).date||'9999'));
-  return '<button class="link" onclick="go(\'clubs\')">‹ 모든 모임</button><div class="intro"><div><h1>'+esc(c.name)+'</h1><p>'+esc(c.year)+'년 · '+bs.filter(b=>b.status==='done').length+' / '+bs.length+'권 완독</p></div><button class="secondary" onclick="editClub(\''+c.id+'\')">수정</button></div><div class="row spread section-head"><h2>모임 책장</h2><button class="primary" onclick="addBook(\''+c.id+'\')">＋ 책 추가</button></div><div class="group-list">'
+  const isMember=!!(c.share&&c.share.role==='member');
+  const owned=isMember?null:ownedShareFor(c.id);
+  const joined=isMember?joinedShareFor(c):null;
+  let extra='';
+  if(isMember){
+    if(joined&&joined.is_active===false){
+      extra+='<div class="share-card"><div class="share-title">'+ico('users')+' 모임 공유 상태</div><p class="subtle share-help">방장이 모임 공유를 꺼 두었어요. 내 책과 기록은 그대로 남아 있고, 방장이 다시 켜면 멤버 현황이 이어져요.</p></div>';
+    }else if(joined){
+      if(shareSnapNewer(c,joined))extra+='<div class="share-update"><span>방장이 일정·도서를 업데이트했어요.</span><button type="button" class="secondary" onclick="sharePull(\''+joined.id+'\')">최신 일정 반영</button></div>';
+      extra+=memberSection(joined);
+    }else{
+      extra+='<p class="subtle" style="margin:0 0 12px">함께 읽는 멤버 현황을 불러오는 중…</p>';
+    }
+    extra+='<button type="button" class="secondary danger share-leave" onclick="shareLeave(\''+c.id+'\',\''+esc(c.share.id||'')+'\')">모임 나가기</button>';
+  }else{
+    extra+=shareOwnerCard(c,owned);
+    if(owned&&owned.is_active)extra+=memberSection(owned);
+  }
+  return '<button class="link" onclick="go(\'clubs\')">‹ 모든 모임</button><div class="intro"><div><h1>'+esc(c.name)+'</h1><p>'+esc(c.year)+'년 · '+bs.filter(b=>b.status==='done').length+' / '+bs.length+'권 완독'+(isMember?' · 함께 읽기':'')+'</p></div><button class="secondary" onclick="editClub(\''+c.id+'\')">수정</button></div>'+extra+'<div class="row spread section-head"><h2>모임 책장</h2><button class="primary" onclick="addBook(\''+c.id+'\')">＋ 책 추가</button></div><div class="group-list">'
   +(bs.length?bs.map(b=>{let l=b.links.find(l=>l.club===c.id);const meta=[b.author,b.publisher,b.pages?Number(b.pages)+'쪽':''].filter(Boolean).join(' · ');return '<div class="group-item">'+cover(b)+'<button class="info" style="text-align:left" onclick="editLink(\''+b.id+'\',\''+c.id+'\')"><h3>'+esc(b.title)+'</h3>'+(meta?'<small class="book-meta">'+esc(meta)+'</small>':'')+'<small><span class="nowrap">'+esc(l.date||'일정 미정')+'</span>'+(l.date&&dayDiff(l.date)!==null&&dayDiff(l.date)>=0?' '+ddayBadge(l.date):'')+(l.portion?' · '+esc(l.portion):'')+'</small><div class="tag">'+statusNames[b.status]+(l.submitted?' · 질문 제출 ✓':'')+(l.attended?' · 참석 ✓':'')+'</div></button><button class="secondary" onclick="editLink(\''+b.id+'\',\''+c.id+'\')">기록</button></div>'}).join(''):empty('모임 도서를 추가해 보세요.','addBook(\''+c.id+'\')','책 등록'))
   +'</div>';
 }
@@ -509,7 +587,7 @@ function modal(title,html){
   document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
   const d=document.getElementById('dialog');d.scrollTop=0;
 }
-function closeModal(){bookSearchToken++;coverToken++;coverLoading=false;document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+function closeModal(){bookSearchToken++;coverToken++;coverLoading=false;joinPreview=null;joinError='';joinBusy=false;document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
 function toast(msg,options={}){
   const t=document.getElementById('toast');clearTimeout(window.toastTimer);
   if(options.actionLabel){
@@ -705,9 +783,31 @@ function chooseClubBook(id){
 function editGoal(){modal('연간 독서 목표','<form class="form-card" onsubmit="saveGoal(event)">'+field(year+'년 목표 권수','goalnum',goal(year),'number','min="1" max="9999" required inputmode="numeric"')+'<div class="form-actions"><button class="primary">저장</button></div></form>')}
 function saveGoal(e){e.preventDefault();const v=Number(new FormData(e.target).get('goalnum'));if(!v||v<1){toast('1권 이상 입력해 주세요.');return}data.goals[year]=v;save();closeModal();render();toast('목표를 저장했어요.')}
 
-function editClub(id=''){let c=data.clubs.find(c=>c.id===id);modal(c?'모임 수정':'새 독서모임','<form class="form-card" onsubmit="saveClub(event,\''+id+'\')">'+field('모임 이름','clubname',c?.name||'','text','required autocomplete="off"')+field('연도','clubyear',c?.year||currentYear,'number','required min="1900" max="2200" inputmode="numeric"')+'<div class="form-actions">'+(c?'<button type="button" class="secondary danger" onclick="deleteClub(\''+id+'\')">삭제</button>':'')+'<button class="primary">저장</button></div></form>')}
+function editClub(id=''){
+  let c=data.clubs.find(c=>c.id===id);
+  if(c){
+    modal('모임 수정','<form class="form-card" onsubmit="saveClub(event,\''+id+'\')">'+field('모임 이름','clubname',c?.name||'','text','required autocomplete="off"')+field('연도','clubyear',c?.year||currentYear,'number','required min="1900" max="2200" inputmode="numeric"')+'<div class="form-actions"><button type="button" class="secondary danger" onclick="deleteClub(\''+id+'\')">삭제</button><button class="primary">저장</button></div></form>');
+    return;
+  }
+  modal('모임 추가',
+    '<form class="form-card join-card" onsubmit="joinLookup(event)" autocomplete="off">'
+    +'<h3>초대 코드로 참여</h3>'
+    +'<p class="subtle share-help">방장에게 받은 6자리 초대 코드를 넣으면 진행 중인 모임을 찾아 함께 읽을 수 있어요.</p>'
+    +'<div class="lookup-row"><input id="joinCode" name="joinCode" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="6" placeholder="초대 코드 6자리" aria-label="초대 코드 6자리" oninput="joinCodeInput(this)" value="'+esc(joinPreview&&joinPreview._code||'')+'"><button class="primary" type="submit" id="joinLookupBtn">찾기</button></div>'
+    +'<div id="joinResult" aria-live="polite">'+joinResultHtml()+'</div>'
+    +'</form>'
+    +'<div class="share-or"><span>또는 내가 새 모임 만들기</span></div>'
+    +'<form class="form-card" onsubmit="saveClub(event,\'\')">'+field('모임 이름','clubname','','text','required autocomplete="off"')+field('연도','clubyear',currentYear,'number','required min="1900" max="2200" inputmode="numeric"')+'<div class="form-actions"><button class="primary">저장</button></div></form>');
+}
 function saveClub(e,id){e.preventDefault();let f=new FormData(e.target),name=String(f.get('clubname')||'').trim();if(!name)return;let c=data.clubs.find(c=>c.id===id);if(c){c.name=name;c.year=Number(f.get('clubyear'))}else data.clubs.push({id:uid(),name,year:Number(f.get('clubyear'))});save();closeModal();render();toast('모임을 저장했어요.')}
-function deleteClub(id){if(!confirm('모임 기록을 삭제할까요? 책은 나의 책장에 남아요.'))return;data.clubs=data.clubs.filter(c=>c.id!==id);data.books.forEach(b=>b.links=(b.links||[]).filter(l=>l.club!==id));activeClub=null;save();closeModal();render()}
+async function deleteClub(id){
+  if(!confirm('모임 기록을 삭제할까요? 책은 나의 책장에 남아요.'))return;
+  const c=data.clubs.find(c=>c.id===id);
+  const sh=ownedShareFor(id);
+  if(sh&&sh.is_active){await shareApi('disable',{clubId:id})}
+  if(c&&c.share&&c.share.role==='member'){await shareApi('leave',{shareId:c.share.id})}
+  data.clubs=data.clubs.filter(c=>c.id!==id);data.books.forEach(b=>b.links=(b.links||[]).filter(l=>l.club!==id));activeClub=null;save();closeModal();render();refreshShares(true);
+}
 
 function editLink(bid,cid){
   let b=data.books.find(b=>b.id===bid),l=b.links.find(l=>l.club===cid);
@@ -756,6 +856,190 @@ async function importData(i){
   i.value='';
 }
 
+/* ---- 모임 초대 코드 공유 ---- */
+async function shareApi(action,payload){
+  if(!token)return {ok:false,code:'unauthorized'};
+  try{
+    const r=await fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,...(payload||{})})});
+    return (await r.json().catch(()=>null))||{ok:false,code:'network'};
+  }catch(e){return {ok:false,code:'network'}}
+}
+async function refreshShares(force){
+  if(!token)return;
+  const j=await shareApi('list');
+  if(!j||!j.ok){if(j&&j.code==='unauthorized')handleUnauthorized();return}
+  const sig=JSON.stringify([j.owned||[],j.joined||[]]);
+  if(sig===shareSig&&!force)return;
+  shareSig=sig;shareInfo={owned:j.owned||[],joined:j.joined||[]};
+  if(tab==='clubs'&&activeClub&&!document.getElementById('modal').classList.contains('open'))render();
+}
+function ownedShareFor(clubId){return (shareInfo.owned||[]).find(s=>s.club_id===clubId)||null}
+function joinedShareFor(c){if(!c||!c.share||c.share.role!=='member')return null;return (shareInfo.joined||[]).find(s=>s.id===c.share.id)||null}
+function shareMemberCount(sh){return sh&&Array.isArray(sh.members)?sh.members.length:0}
+function shareSnapNewer(c,sh){if(!sh||!sh.is_active||!c||!c.share)return false;const a=sh.snapshot_updated_at?Date.parse(sh.snapshot_updated_at):0,b=c.share.snapAt?Date.parse(c.share.snapAt):0;return a>b}
+function shareOwnerCard(c,sh){
+  const active=!!(sh&&sh.is_active);
+  let h='<section class="share-card'+(active?' on':'')+'"><div class="row spread"><div class="share-title">'+ico('users')+' 모임 공유'+(active?' <span class="share-on">공유 중</span>':'')+'</div>'+(active?'<span class="subtle">참여 '+shareMemberCount(sh)+'명</span>':'')+'</div>';
+  if(!active){
+    h+='<p class="subtle share-help">초대 코드를 만들면 다른 사람이 이 모임의 일정·도서를 함께 보고, 서로의 진행 상태(읽을 책·읽는 중·완독·쪽/%)를 나눌 수 있어요. 내 개인 메모·감상·다른 책장은 공유되지 않아요.</p><button type="button" class="primary share-enable" onclick="shareEnable(\''+c.id+'\')">모임 공유 켜기 · 초대 코드 만들기</button>';
+  }else{
+    h+='<div class="share-code-row"><span class="share-code" id="shareCode" aria-label="초대 코드 '+esc(sh.invite_code)+'">'+esc(sh.invite_code)+'</span><button type="button" class="secondary" onclick="shareCopy(\''+esc(sh.invite_code)+'\')">복사</button></div>'
+      +'<p class="subtle share-help">이 코드를 받은 사람이 <b>모임 → ＋ 모임 → 초대 코드로 참여</b>에 넣으면 이 모임을 찾아 함께 볼 수 있어요.</p>'
+      +'<div class="share-actions"><button type="button" class="secondary" onclick="shareRefreshCode(\''+c.id+'\')">코드 재발급</button><button type="button" class="secondary danger" onclick="shareDisable(\''+c.id+'\')">공유 끄기</button></div>';
+  }
+  return h+'</section>';
+}
+function statusPill(s){const k=['todo','reading','done'].includes(s)?s:'todo';return '<span class="spill '+k+'">'+(statusNames[k]||'읽을 책')+'</span>'}
+function memberSection(sh){
+  if(!sh||!sh.is_active)return '';
+  const books=(sh.snapshot&&sh.snapshot.books)||[];
+  const members=sh.members||[];
+  const openAll=books.length<=8;
+  const rows=members.map(m=>{
+    const pr=(m.progress&&m.progress.books)||{};
+    let doneN=0,readingN=0,sum=0;
+    const bookRows=books.map(b=>{
+      const q=pr[b.id]||{status:'todo',pct:0,page:0,pages:b.pages||0};
+      const st=['todo','reading','done'].includes(q.status)?q.status:'todo';
+      if(st==='done')doneN++;else if(st==='reading')readingN++;
+      sum+=Number(q.pct)||0;
+      const detail=st==='done'?'완독 100%':(st==='reading'&&Number(q.pages)>0?Number(q.page||0)+'/'+Number(q.pages)+'쪽 · '+(Number(q.pct)||0)+'%':'');
+      return '<div class="mbook"><span class="mbook-title">'+esc(b.title)+'</span>'+statusPill(st)+(detail?'<span class="mbook-pct">'+esc(detail)+'</span>':'')+'</div>';
+    }).join('');
+    const overall=books.length?Math.round(sum/books.length):0;
+    return '<details class="member-card"'+(openAll||m.is_self?' open':'')+'><summary><span class="member-name">'+esc(m.display_name||'이름 없음')+'</span>'+(m.role==='owner'?'<span class="role-badge">방장</span>':'')+(m.is_self?'<span class="role-badge me">나</span>':'')+'<span class="member-stat">완독 '+doneN+'/'+books.length+(readingN?' · 읽는 중 '+readingN:'')+'</span></summary>'+progress(overall)+'<div class="member-books">'+(bookRows||'<small class="subtle">공유된 도서가 없어요.</small>')+'</div></details>';
+  }).join('');
+  return '<section class="detail-sect member-sect"><div class="section-head"><h2>함께 읽는 멤버 현황</h2><button type="button" class="link" onclick="sharesReload()">새로고침</button></div><p class="subtle member-lead">이름과 진행 상태(상태·쪽·진행률)만 보여요. 개인 메모와 감상은 서로 보이지 않아요.</p>'+(rows||'<p class="subtle">아직 공유된 멤버가 없어요.</p>')+'</section>';
+}
+async function sharesReload(){
+  await refreshShares(true);
+  if(tab==='clubs'&&activeClub)render();
+  toast('멤버 현황을 새로 불러왔어요.');
+}
+async function shareEnable(cid){
+  if(shareBusy)return;shareBusy=true;
+  const j=await shareApi('enable',{clubId:cid});shareBusy=false;
+  if(!j||!j.ok){if(j&&j.code==='unauthorized'){handleUnauthorized();return}toast(j&&j.code==='club_not_found'?'모임을 찾지 못했어요.':'모임 공유를 켜지 못했어요. 잠시 후 다시 시도해 주세요.');return}
+  await refreshShares(true);
+  toast('모임 공유를 켰어요. 초대 코드 '+j.share.invite_code+'를 알려 주세요.');
+  render();
+}
+async function shareRefreshCode(cid){
+  if(shareBusy)return;
+  if(!confirm('새 초대 코드를 만들까요?\n지금까지 쓰던 코드는 바로 사용할 수 없게 돼요.'))return;
+  shareBusy=true;
+  const j=await shareApi('refresh',{clubId:cid});shareBusy=false;
+  if(!j||!j.ok){if(j&&j.code==='unauthorized'){handleUnauthorized();return}toast('코드를 재발급하지 못했어요. 잠시 후 다시 시도해 주세요.');return}
+  await refreshShares(true);
+  toast('새 초대 코드를 만들었어요. 이전 코드는 쓸 수 없어요.');
+  render();
+}
+async function shareDisable(cid){
+  if(shareBusy)return;
+  if(!confirm('모임 공유를 끌까요?\n초대 코드로 모임을 찾을 수 없게 되고, 함께 읽는 멤버 현황도 보이지 않아요.'))return;
+  shareBusy=true;
+  const j=await shareApi('disable',{clubId:cid});shareBusy=false;
+  if(!j||!j.ok){if(j&&j.code==='unauthorized'){handleUnauthorized();return}toast('공유를 끄지 못했어요. 잠시 후 다시 시도해 주세요.');return}
+  await refreshShares(true);
+  toast('모임 공유를 껐어요. 초대 코드로는 더 이상 찾을 수 없어요.');
+  render();
+}
+async function shareCopy(code){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code);toast('초대 코드 '+code+'를 복사했어요.');return}
+    throw new Error('no clipboard');
+  }catch(e){
+    const ta=document.createElement('textarea');ta.value=code;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}ta.remove();
+    toast(ok?'초대 코드 '+code+'를 복사했어요.':'초대 코드는 '+code+'예요. 길게 눌러 복사해 주세요.');
+  }
+}
+async function sharePull(shareId){
+  if(shareBusy)return;shareBusy=true;
+  const j=await shareApi('pull',{shareId});shareBusy=false;
+  if(!j||!j.ok){if(j&&j.code==='unauthorized'){handleUnauthorized();return}toast(j&&j.code==='share_off'?'방장이 공유를 꺼 두었어요.':'최신 일정을 반영하지 못했어요. 잠시 후 다시 시도해 주세요.');return}
+  const nd=normalizeData(j.data);
+  if(nd){data=nd;lsSet(KEY,JSON.stringify(data));if(syncTimer){clearTimeout(syncTimer);syncTimer=null}syncDirty=false;serverStamp=j.updated_at||serverStamp;syncState='saved'}
+  await refreshShares(true);
+  render();
+  toast('방장이 바꾼 최신 일정·도서를 반영했어요.');
+}
+async function shareLeave(cid,shareId){
+  if(shareBusy)return;
+  if(!confirm('모임에서 나갈까요?\n함께 읽는 멤버 현황에서 빠지고, 내가 남긴 책과 독서 기록은 내 책장에 그대로 남아요.'))return;
+  shareBusy=true;
+  const j=await shareApi('leave',{shareId});shareBusy=false;
+  if(!j||!j.ok){if(j&&j.code==='unauthorized'){handleUnauthorized();return}toast(j&&j.code==='owner_use_disable'?'방장은 공유 끄기로 모임 공유를 정리해 주세요.':'모임에서 나오지 못했어요. 잠시 후 다시 시도해 주세요.');return}
+  const c=data.clubs.find(x=>x.id===cid);
+  if(c&&c.share)delete c.share;
+  save();
+  await refreshShares(true);
+  render();
+  toast('모임에서 나왔어요. 내 책과 기록은 그대로 남아 있어요.');
+}
+function joinCodeInput(el){
+  const clean=String(el.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  if(el.value!==clean)el.value=clean;
+  joinPreview=null;joinError='';
+  updateJoinResult();
+}
+function updateJoinResult(){const r=document.getElementById('joinResult');if(r)r.innerHTML=joinResultHtml();const b=document.getElementById('joinLookupBtn');if(b){b.disabled=joinBusy;b.textContent=joinBusy?'찾는 중…':'찾기'}}
+async function joinLookup(e){
+  e.preventDefault();if(joinBusy)return;
+  const el=document.getElementById('joinCode');const code=String(el?el.value:'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  joinPreview=null;
+  if(code.length!==6){joinError='초대 코드는 6자리예요. 방장에게 받은 코드를 모두 넣어 주세요.';updateJoinResult();return}
+  joinBusy=true;joinError='';updateJoinResult();
+  const j=await shareApi('preview',{code});
+  joinBusy=false;
+  if(!document.getElementById('joinResult'))return;
+  if(j&&j.ok){joinPreview=j.preview;joinPreview._code=code;joinError='';}
+  else if(j&&j.code==='unauthorized'){closeModal();handleUnauthorized();return}
+  else if(j&&j.code==='bad_code'){joinError='초대 코드는 영문 대문자와 숫자 6자리예요. 코드를 다시 확인해 주세요.'}
+  else if(j&&j.code==='not_found'){joinError='그런 초대 코드를 찾지 못했어요. 코드를 다시 확인해 주세요. (공유를 끈 모임은 찾을 수 없어요.)'}
+  else {joinError='지금 연결이 잘 안 돼요. 잠시 후 다시 시도해 주세요.'}
+  updateJoinResult();
+}
+function joinResultHtml(){
+  if(joinError)return '<p class="join-err" role="alert">'+esc(joinError)+'</p>';
+  if(joinBusy)return '<p class="lookup-message">초대 코드로 모임을 찾는 중…</p>';
+  const p=joinPreview;if(!p)return '';
+  const sched=p.schedule||[];const up=sched.filter(x=>x.date&&x.date>=today()).slice(0,3);const total=sched.filter(x=>x.date).length;
+  let h='<div class="preview-card" id="joinPreviewCard"><div class="preview-top"><span class="club-icon">'+ico('users')+'</span><div class="preview-info"><strong>'+esc(p.name||'이름 없는 모임')+'</strong><small>'+(p.year?esc(p.year)+'년 · ':'')+'도서 '+Number(p.book_count||0)+'권 · 함께 읽는 멤버 '+Number(p.member_count||0)+'명</small></div></div>';
+  if(up.length){
+    h+='<div class="preview-sched"><span class="eyebrow">다가오는 일정</span>'+up.map(x=>'<div class="preview-row"><span class="nowrap">'+esc(x.date.replace(/-/g,'.'))+'</span>'+ddayBadge(x.date)+'<span class="preview-title">'+esc(x.title)+(x.portion?' <small>· '+esc(x.portion)+'</small>':'')+'</span></div>').join('')+(total>up.length?'<small class="subtle">외 '+(total-up.length)+'회 일정</small>':'')+'</div>';
+  }else if(total){
+    h+='<div class="preview-sched"><span class="eyebrow">일정</span><small class="subtle">다가오는 일정은 아직 없어요. 전체 '+total+'회 일정이 있어요.</small></div>';
+  }else{
+    h+='<p class="preview-note subtle">아직 등록된 일정이 없어요.</p>';
+  }
+  if(p.is_owner){h+='<p class="preview-note">내가 방장인 모임이에요. 모임 상세에서 초대 코드를 확인할 수 있어요.</p>';}
+  else if(p.already_member){h+='<p class="preview-note">이미 참여 중인 모임이에요.</p><button type="button" class="primary preview-join" id="joinOpenBtn" onclick="openJoinedPreview()">모임 보기</button>';}
+  else{h+='<button type="button" class="primary preview-join" id="joinSubmitBtn" onclick="joinClub()">참여하기</button><p class="preview-note subtle">참여하면 이 모임의 일정·도서가 내 책장에 추가돼요. 내 개인 기록은 그대로 남아요.</p>';}
+  return h+'</div>';
+}
+function openJoinedPreview(){const p=joinPreview;if(!p)return;closeModal();openClub(p.local_club_id)}
+async function joinClub(){
+  const p=joinPreview;if(!p||joinBusy)return;
+  const code=p._code||'';
+  joinBusy=true;const btn=document.getElementById('joinSubmitBtn');if(btn){btn.disabled=true;btn.textContent='참여하는 중…'}
+  if(syncDirty||syncTimer){if(syncTimer){clearTimeout(syncTimer);syncTimer=null}await flushSync().catch(()=>{})}
+  const j=await shareApi('join',{code});
+  joinBusy=false;
+  if(!j||!j.ok){
+    if(j&&j.code==='unauthorized'){closeModal();handleUnauthorized();return}
+    const m={bad_code:'초대 코드는 6자리예요. 코드를 다시 확인해 주세요.',not_found:'그런 초대 코드를 찾지 못했어요. 코드를 다시 확인해 주세요. (공유를 끈 모임은 찾을 수 없어요.)',is_owner:'내가 방장인 모임이에요. 모임 상세에서 초대 코드를 확인해 주세요.'};
+    joinError=m[j&&j.code]||'지금 연결이 잘 안 돼요. 잠시 후 다시 시도해 주세요.';updateJoinResult();return;
+  }
+  const nd=normalizeData(j.data);
+  if(nd){data=nd;lsSet(KEY,JSON.stringify(data));if(syncTimer){clearTimeout(syncTimer);syncTimer=null}syncDirty=false;serverStamp=j.updated_at||serverStamp;syncState='saved'}
+  const localId=(j.share&&j.share.local_club_id)||p.local_club_id;
+  const nm=(j.share&&j.share.snapshot&&j.share.snapshot.name)||p.name;
+  closeModal();
+  await refreshShares(true);
+  openClub(localId);
+  toast('「'+nm+'」 모임에 참여했어요. 진행 상황을 바꾸면 멤버 현황에 함께 보여요.');
+}
+
 /* ---- 서버 동기화 · 로그인 ---- */
 function syncText(){
   if(syncState==='offline')return '오프라인 · 이 기기에만 저장돼 있어요';
@@ -787,6 +1071,7 @@ async function flushSync(){
   }catch(e){syncState='offline';syncDirty=true}
   syncBusy=false;updateSyncEl();
   if(syncDirty&&!syncTimer)scheduleSync(syncState==='offline'?8000:3000);
+  if(syncState==='saved'&&(shareInfo.owned.length||shareInfo.joined.length||data.clubs.some(c=>c.share)))refreshShares();
 }
 async function pullServerState(){
   if(!token||syncBusy||syncTimer||syncDirty)return;
@@ -806,6 +1091,7 @@ function applyServerState(j){
   serverStamp=j.updated_at||'';
   if(j.username)username=j.username;
   render();
+  refreshShares();
 }
 function showAppScreen(){document.body.classList.add('authed');const c=document.getElementById('authCard'),l=document.getElementById('authLoading');if(c)c.hidden=false;if(l)l.hidden=true;updateSyncEl()}
 function showAuthScreen(msg){
@@ -816,7 +1102,7 @@ function showAuthScreen(msg){
 }
 function showBootLoading(){document.body.classList.remove('authed');const c=document.getElementById('authCard'),l=document.getElementById('authLoading');if(c)c.hidden=true;if(l)l.hidden=false}
 function handleUnauthorized(){
-  token='';lsDel(TOKEN_KEY);username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;
+  token='';lsDel(TOKEN_KEY);username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;shareInfo={owned:[],joined:[]};shareSig='';
   if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
   document.body.classList.remove('authed');closeModal();authMode('login');showAuthScreen('로그인이 끝났어요. 다시 로그인해 주세요.');
 }
@@ -933,7 +1219,7 @@ async function logout(){
   if(syncTimer){clearTimeout(syncTimer);syncTimer=null;await flushSync().catch(()=>{})}
   token='';lsDel(TOKEN_KEY);
   try{if(t)await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout',token:t})})}catch(e){}
-  username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;syncBusy=false;
+  username='';serverStamp='';pendingLocalMerge=null;syncState='saved';syncDirty=false;syncBusy=false;shareInfo={owned:[],joined:[]};shareSig='';
   document.body.classList.remove('authed');closeModal();authMode('login');showAuthScreen('');clearAuthFields();
   toast('로그아웃했어요.');
 }
@@ -962,9 +1248,9 @@ document.addEventListener('visibilitychange',()=>{
   if(!token)return;
   if(document.hidden){if(syncTimer){clearTimeout(syncTimer);syncTimer=null;flushSync()}}
   else if(syncDirty&&!syncBusy){if(syncTimer){clearTimeout(syncTimer);syncTimer=null}flushSync()}
-  else pullServerState();
+  else{pullServerState();refreshShares()}
 });
-window.addEventListener('focus',()=>{if(token&&!document.hidden){if(syncDirty&&!syncBusy){if(syncTimer){clearTimeout(syncTimer);syncTimer=null}flushSync()}else pullServerState()}});
+window.addEventListener('focus',()=>{if(token&&!document.hidden){if(syncDirty&&!syncBusy){if(syncTimer){clearTimeout(syncTimer);syncTimer=null}flushSync()}else{pullServerState();refreshShares()}}});
 window.addEventListener('online',()=>{if(token&&syncDirty)flushSync()});
 window.addEventListener('pagehide',()=>{if(token&&syncTimer){clearTimeout(syncTimer);syncTimer=null;flushSync()}});
 render();
