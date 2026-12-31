@@ -214,13 +214,33 @@
 - 기존 기능 무손상: 초대 코드 공유 E2E(`verify_share_e2e.py`, 로컬 mock) **55/55 통과**. 변경은 `index.html` `<style>`만(8줄 추가·2줄 수정), `api/`·`supabase/`·4개 모임 49회 시드·공유 코드 변경 없음.
 - 스크린샷(`/workspace/browser/`): `sg-datefix-{360,375,390,430}-link-modal.png`(모임 날짜) · `sg-datefix-390-book-new-modal.png` · `sg-datefix-390-book-edit-modal.png` · `sg-datefix-390-club-add.png` · `sg-datefix-390-club-edit.png` · `sg-datefix-360-link-modal-largefont.png` · `sg-datefix-ios-sim-before-390.png`(수정 전·iOS 흉내 넘침 재현) · `sg-datefix-ios-sim-after-390.png`(수정 후) · 각 폭의 `-home/-clubs/-club-detail/-link-modal-empty`.
 
+## 감상 칸 자동 모임 문구 제거 (2026-12-31)
+
+- 제보: "지금 읽고 있는 책에서 모임책 등록하면, 감상 또는 기억하고 싶은 문장에 모임일정 시즌9 (@ 고전으로 여는세상 ) 1회 <— 이런 것이 기록이 된채로 등록되는데 왜그럴까? 습관이 영성이다도 마찬가지야".
+- 원인: `모임 책에서 선택` 코드는 책 상태만 `reading`으로 바꿉니다. 문제는 2026-12-27 시드(`supabase/sg-seed-2027.json` · `sg_seed_state()`)의 49권 `book.note`에 모임 일정 안내 문구가 들어 있었고, 책 기록 모달의 `감상 또는 기억하고 싶은 문장` 칸이 같은 `note`를 보여 주기 때문입니다. (나무: `나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · N회` / 한국사: `인문고전독서지도사협회 · …` 3줄 / Mama Bear: `2027 CURRICULUM · …` 2줄 / 숲티처: `숲티처 모임 · 2027.01.03(일)`.)
+- 수정:
+  - **시드**: `supabase/sg-seed-2027.json` 과 `sg-migration-v1.sql` 내장 시드, 새 `supabase/sg-migration-v4-clean-seed-notes.sql`(`sg_seed_state()` 재정의)에서 49권 `book.note`를 빈 문자열로 둡니다. `links(date·portion)`·표지·상태·모임 4개·목표는 그대로입니다.
+  - **기존 계정 정리(클라이언트 1회 마이그레이션)**: `index.html` `normalizeData()` → `cleanSeedNotes()` → `stripSeedNote()`. 서버·기기 상태를 불러올 때(`applyServerState`·`pullServerState`·`seed_merge`·`merge`·`join`·`pull`·백업 가져오기) `note` 첫 줄이 위 시드 자동 문구와 **정확히 같을 때만** 그 첫 줄과 시드가 만든 회차·조 안내 줄을 걷어 냅니다. 자동 문구 뒤에 사용자가 이어 쓴 글은 남기고, 자동 문구가 아닌 개인 메모는 건드리지 않습니다. 정리된 책이 있으면 서버에 자동 저장(`POST /api/state save`)합니다. 책 기록 모달도 `stripSeedNote()`를 거쳐 표시합니다.
+  - **남은 안내 정보**: 일정 날짜·회차·분량·시간·Zoom·조/리더는 각 책 `links`(`date`·`portion`)에 이미 있어 중복 제거했습니다. 한국사 모임 조별 멤버 이름 명단만 `note`에만 있어 함께 제거됐습니다(한국사 일정 원문 사진에는 남아 있음).
+  - `supabase/sg-migration-v4-clean-seed-notes.sql` 은 시드 함수만 바꾸는 선택 마이그레이션입니다(현재 DB에는 `SUPABASE_PAT` 없이 적용하지 않았고, 적용 전이라도 앱이 열릴 때 기존 자동 문구를 정리합니다). 재실행 안전.
+
+## 검증 기록 (2026-12-31 · 감상 칸 자동 모임 문구 제거)
+
+- 시드 확인: 책 49권 `note` 전부 빈 문자열, `note` 외 필드(모임 4개·links date/portion·표지·상태·권수·목표) 완전 동일. v1 내장 시드·v4 마이그레이션의 `sg_seed_state()` 도 `note` 49개 빈 값이고 자동 문구 0건.
+- Playwright(로컬 mock 서버, 실제 DB 무접촉, 390px) `work/salmgalpi/verify_seed_note.py` **25/25 통과**(`seed-note-report.json`):
+  - `stripSeedNote()` 단위: 기존 전미경 스냅샷의 자동 `note` 49권 → 전부 `''`. 자동 문구 뒤에 이어 쓴 사용자 글은 그 글만 남김, 직접 쓴 메모·비슷한 문장은 그대로.
+  - 앱 열기 자동 정리: 예전 `note` 49권 상태를 서버에 저장 후 새로 열면 서버·localStorage의 자동 `note` 46권이 빈 값이 되고, 사용자 글 3권은 보존. `note` 외 상태·쪽·별점·links·표지·모임·목표 무손상. 이미 깨끗한 시드 상태에서는 불필요한 저장이 일어나지 않음(updated_at 동일).
+  - 화면: 읽는 중 「습관이 영성이다」·`모임 책에서 선택`한 「사랑의 학교 1」의 `감상 또는 기억하고 싶은 문장` 칸이 비어 있음. 사용자가 감상을 저장하면 서버·새로고침 뒤에도 사용자 글만 유지. 사용자 감상이 있는 책은 그대로 표시.
+  - 콘솔·페이지 오류 0.
+- 회귀: 초대 코드 공유 E2E(`verify_share_e2e.py`, 로컬 mock) **55/55 통과**. `verify_picker.py` 는 기능 체크 전부 통과(53/57)이고 4건은 이번 변경과 무관한 기존 목 하네스 문제(`/api/share` 를 라우트하지 않아 `applyServerState → refreshShares()` 의 POST 가 501 콘솔 오류로 찍힘, 공유 기능 추가 이후 공통)입니다.
+
 ## 폴더 구성
 
 | 파일 | 내용 |
 | --- | --- |
 | `index.html` | 화면·스타일·스크립트 전체 (단일 파일, 로그인·서버 동기화·Open Library 도서 검색 포함) |
 | `api/` | Vercel Serverless 함수 — `_lib.js`(공용), `auth.js`(계정), `state.js`(기록 동기화·병합), `share.js`(모임 초대 코드 공유) |
-| `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-migration-v2-empty-signup.sql`(빈 가입 전환 · 시드 전용 차단), `sg-migration-v3-club-share.sql`(모임 초대 코드 공유·참여), `sg-seed-2027.json`(기본 일정 원본) |
+| `supabase/` | `sg-migration-v1.sql`(스키마·RPC·시드 내장), `sg-migration-v2-empty-signup.sql`(빈 가입 전환 · 시드 전용 차단), `sg-migration-v3-club-share.sql`(모임 초대 코드 공유·참여), `sg-migration-v4-clean-seed-notes.sql`(시드 책 note 자동 문구 제거 · 선택 적용), `sg-seed-2027.json`(기본 일정 원본) |
 | `covers/` | 2027 독서모임 도서 표지 29장(나무 9 · 한국사 10 · Mama Bear 9 · 숲티처 1) |
 | `manifest.json` | 홈 화면 앱 정보 (이름·아이콘·테마 색) |
 | `icons/` | `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`, `favicon.ico` |

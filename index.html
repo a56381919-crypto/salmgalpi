@@ -466,9 +466,36 @@ const statusNames={todo:'읽을 책',reading:'읽는 중',done:'읽은 책'};
 
 const seed=()=>({demo:false,goals:{[currentYear]:30},clubs:[],books:[]});
 
+/* 자동 생성된 모임 일정 문구 정리: 2027 시드가 책 note(감상 칸)에 넣었던 모임 안내 첫 줄과
+   시드가 만든 회차·조 안내 줄만 걷어 낸다. 사용자가 직접 쓴 감상(뒤에 이어 쓴 글 포함)은 그대로 둔다. */
+const SEED_NOTE_HEAD=/^(?:나무 다단계 모임\s?일정 시즌9 \(@ 고전으로 여는 ?세상\) · \d+회|인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임|2027 CURRICULUM · 매월 첫째·셋째 금요일 \| 9권 24회 \| 2027\.1\.22 ~ 12\.31|(?:숲티처|숲 티처) 모임 · \d{4}\.\d{2}\.\d{2}\([월화수목금토일]\))$/;
+const SEED_NOTE_MORE=/^(?:(?:처음~\d+쪽|127쪽~끝): <.+>|\d+회차 · \d{4}\.\d{2}\.\d{2}\([월화수목금토일]\)\s*저녁 8:20 온라인 Zoom|★? ?[ABC]그룹\(리더 [^)]+\): .+|\d+회 · .+ · \d{4}\.\d{2}\.\d{2}\(금\))$/;
+function stripSeedNote(text){
+  const s=String(text??'').replace(/\r\n?/g,'\n'),lines=s.split('\n');
+  if(!lines.length||!SEED_NOTE_HEAD.test(lines[0].trim()))return text;
+  let i=1;
+  while(i<lines.length&&SEED_NOTE_MORE.test(lines[i].trim()))i++;
+  let rest=lines.slice(i).join('\n').replace(/^(?:[ \t]*\n)+/,'').replace(/^[ \t]+/,'').replace(/\s+$/,'');
+  return rest;
+}
+let seedNoteCleanups=0;
+function cleanSeedNotes(d){
+  let n=0;
+  (d&&Array.isArray(d.books)?d.books:[]).forEach(b=>{
+    if(!b||typeof b.note!=='string'||!b.note)return;
+    const c=stripSeedNote(b.note);
+    if(c!==b.note){b.note=c;n++}
+  });
+  if(n)seedNoteCleanups+=n;
+  return n;
+}
+function flushSeedNoteCleanup(){
+  if(seedNoteCleanups>0&&token){seedNoteCleanups=0;scheduleSync(30)}
+}
 function normalizeData(d){
   if(d&&typeof d==='object'&&Array.isArray(d.books)&&Array.isArray(d.clubs)&&d.goals&&typeof d.goals==='object'){
     d.books.forEach(b=>{b.links=Array.isArray(b.links)?b.links:[];b.color=Number(b.color)||0});
+    cleanSeedNotes(d);
     return d;
   }
   return null;
@@ -626,7 +653,7 @@ function bookForm(b,club=''){
     +field('전체 페이지','pages',b?.pages||'','number','min="0" inputmode="numeric"')
     +field('읽은 페이지','page',b?.page||'','number','min="0" inputmode="numeric"')
     +'<label>별점</label><div id="rating" class="rating">'+stars(rating)+'</div>'
-    +area('감상 또는 기억하고 싶은 문장','note',b?.note||'')
+    +area('감상 또는 기억하고 싶은 문장','note',stripSeedNote(b?.note||''))
     +'</details><label>독서모임 연결 (선택)</label>'
     +(data.clubs.length?data.clubs.map(c=>'<label class="check"><input type="checkbox" name="clubs" value="'+c.id+'" '+(links.some(l=>l.club===c.id)||club===c.id?'checked':'')+'> '+esc(c.name)+' · '+esc(c.year)+'년</label>').join(''):'<small>모임 메뉴에서 모임을 먼저 만들어 주세요.</small>')
     +'<div class="form-actions">'+(b?'<button type="button" class="secondary danger" onclick="deleteBook(\''+b.id+'\')">삭제</button>':'')+'<button type="submit" class="primary">책장에 저장</button></div></form>');
@@ -857,6 +884,7 @@ async function importData(i){
     if(!Array.isArray(d.books)||!Array.isArray(d.clubs)||!d.goals||typeof d.goals!=='object'||d.books.some(b=>typeof b.title!=='string'||!['todo','reading','done'].includes(b.status)||!/^[a-z0-9]+$/.test(b.id))||d.clubs.some(c=>typeof c.name!=='string'||!/^[a-z0-9]+$/.test(c.id)))throw Error();
     if(!confirm('현재 기록을 백업 파일로 바꿀까요?')){i.value='';return}
     d.books.forEach(b=>{b.links=b.links||[];b.color=Number(b.color)||0});
+    cleanSeedNotes(d);seedNoteCleanups=0;
     data=d;save();closeModal();go('home');toast('기록을 불러왔어요.');
   }catch(e){toast('올바른 백업 파일이 아니에요.')}
   i.value='';
@@ -965,6 +993,7 @@ async function sharePull(shareId){
   if(!j||!j.ok){if(j&&j.code==='unauthorized'){handleUnauthorized();return}toast(j&&j.code==='share_off'?'방장이 공유를 꺼 두었어요.':'최신 일정을 반영하지 못했어요. 잠시 후 다시 시도해 주세요.');return}
   const nd=normalizeData(j.data);
   if(nd){data=nd;lsSet(KEY,JSON.stringify(data));if(syncTimer){clearTimeout(syncTimer);syncTimer=null}syncDirty=false;serverStamp=j.updated_at||serverStamp;syncState='saved'}
+  flushSeedNoteCleanup();
   await refreshShares(true);
   render();
   toast('방장이 바꾼 최신 일정·도서를 반영했어요.');
@@ -1038,6 +1067,7 @@ async function joinClub(){
   }
   const nd=normalizeData(j.data);
   if(nd){data=nd;lsSet(KEY,JSON.stringify(data));if(syncTimer){clearTimeout(syncTimer);syncTimer=null}syncDirty=false;serverStamp=j.updated_at||serverStamp;syncState='saved'}
+  flushSeedNoteCleanup();
   const localId=(j.share&&j.share.local_club_id)||p.local_club_id;
   const nm=(j.share&&j.share.snapshot&&j.share.snapshot.name)||p.name;
   closeModal();
@@ -1088,7 +1118,7 @@ async function pullServerState(){
     if(!j.ok){if(j.code==='unauthorized')handleUnauthorized();return}
     if(j.updated_at===serverStamp)return;
     const d=normalizeData(j.data);
-    if(d){data=d;lsSet(KEY,JSON.stringify(data));serverStamp=j.updated_at||'';render();toast('최신 기록을 불러왔어요.');}
+    if(d){data=d;lsSet(KEY,JSON.stringify(data));serverStamp=j.updated_at||'';render();toast('최신 기록을 불러왔어요.');flushSeedNoteCleanup();}
   }catch(e){}
 }
 function applyServerState(j){
@@ -1098,6 +1128,7 @@ function applyServerState(j){
   if(j.username)username=j.username;
   render();
   refreshShares();
+  flushSeedNoteCleanup();
 }
 function showAppScreen(){document.body.classList.add('authed');const c=document.getElementById('authCard'),l=document.getElementById('authLoading');if(c)c.hidden=false;if(l)l.hidden=true;updateSyncEl()}
 function showAuthScreen(msg){
@@ -1181,6 +1212,7 @@ async function mergeLocalBackup(){
     if(j&&j.ok){
       data=normalizeData(j.data)||data;lsSet(KEY,JSON.stringify(data));serverStamp=j.updated_at||serverStamp;
       pendingLocalMerge=null;lsSet(MERGE_SEEN+username,'1');syncState='saved';closeModal();render();
+      flushSeedNoteCleanup();
       const bc=Number(j.added_clubs)||0,bb=Number(j.added_books)||0;
       toast(bc+bb>0?('기기 기록을 합쳤어요. 모임 '+bc+'개 · 책 '+bb+'권을 더했어요.'):'이미 서버에 모두 있어요. 중복 없이 그대로예요.');
     }else if(j&&j.code==='unauthorized'){closeModal();handleUnauthorized()}
@@ -1196,6 +1228,7 @@ async function loadSeed(){
     const j=await r.json().catch(()=>null);
     if(j&&j.ok){
       data=normalizeData(j.data)||data;lsSet(KEY,JSON.stringify(data));serverStamp=j.updated_at||serverStamp;syncState='saved';updateSyncEl();render();
+      flushSeedNoteCleanup();
       const bc=Number(j.added_clubs)||0,bb=Number(j.added_books)||0;
       toast(bc+bb>0?('2027 독서모임 일정을 불러왔어요. 모임 '+bc+'개 · 책 '+bb+'권 추가'):'이미 4개 모임 · 49회 일정이 모두 들어 있어요.');
     }else if(j&&j.code==='unauthorized'){closeModal();handleUnauthorized()}

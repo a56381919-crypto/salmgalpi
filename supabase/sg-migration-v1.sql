@@ -96,7 +96,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-01.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 1회",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -122,7 +122,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-02.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 2회",
+      "note": "",
       "rating": 0,
       "color": 1,
       "links": [
@@ -148,7 +148,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-03.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 3회\n처음~126쪽: <코르니유 영감님의 비밀>, <스캥씨의 염소>, <세자의 죽음>",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
@@ -174,7 +174,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-03.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 4회\n127쪽~끝: <두 여인숙>, <마지막 모임>, <팥집>",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
@@ -200,7 +200,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-04.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 5회",
+      "note": "",
       "rating": 0,
       "color": 3,
       "links": [
@@ -226,7 +226,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-05.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 6회",
+      "note": "",
       "rating": 0,
       "color": 4,
       "links": [
@@ -252,7 +252,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-06.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 7회",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -278,7 +278,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-07.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 8회",
+      "note": "",
       "rating": 0,
       "color": 6,
       "links": [
@@ -304,7 +304,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-08.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 9회",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -330,7 +330,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-08.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 10회",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -356,7 +356,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/namu-09.jpg",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 11회",
+      "note": "",
       "rating": 0,
       "color": 1,
       "links": [
@@ -382,7 +382,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "",
-      "note": "나무 다단계 모임일정 시즌9 (@ 고전으로 여는 세상) · 12회",
+      "note": "",
       "rating": 0,
       "color": 3,
       "links": [
@@ -408,7 +408,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-01.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n1회차 · 2026.12.29(화) 저녁 8:20 온라인 Zoom\nA그룹(리더 조선미): 오은수, 이정옥, 전미경, 전은정, 하지정",
+      "note": "",
       "rating": 0,
       "color": 4,
       "links": [
@@ -434,7 +434,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-02.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n2회차 · 2027.01.12(화) 저녁 8:20 온라인 Zoom\nC그룹(리더 송정희): 이지영, 오은수, 임선영, 전미경",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
@@ -460,7 +460,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-03.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n3회차 · 2027.01.26(화) 저녁 8:20 온라인 Zoom\nA그룹(리더 조선미): 전미경, 조미선, 조소연, 하지정, 박수미",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -486,7 +486,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-04.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n4회차 · 2027.02.16(화) 저녁 8:20 온라인 Zoom\n★ B그룹(리더 전미경): 김단비, 송정희, 이정옥, 조소연",
+      "note": "",
       "rating": 0,
       "color": 6,
       "links": [
@@ -512,7 +512,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-03.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n5회차 · 2027.03.02(화) 저녁 8:20 온라인 Zoom\nA그룹(리더 조선미): 김단비, 송정희, 원태경, 전미경, 하지정",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -538,7 +538,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-05.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n6회차 · 2027.03.16(화) 저녁 8:20 온라인 Zoom\nB그룹(리더 김단비): 오은수, 전미경, 조소연, 서수연",
+      "note": "",
       "rating": 0,
       "color": 4,
       "links": [
@@ -564,7 +564,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-06.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n7회차 · 2027.04.06(화) 저녁 8:20 온라인 Zoom\nB그룹(리더 송정희): 이은경, 전미경, 조미선, 박수미",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -590,7 +590,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-07.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n8회차 · 2027.04.20(화) 저녁 8:20 온라인 Zoom\n★ C그룹(리더 전미경): 이지영, 원태경, 전은정, 조소연",
+      "note": "",
       "rating": 0,
       "color": 1,
       "links": [
@@ -616,7 +616,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-08.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n9회차 · 2027.05.04(화) 저녁 8:20 온라인 Zoom\nB그룹(리더 조미선): 이은경, 이정옥, 전미경, 서수연",
+      "note": "",
       "rating": 0,
       "color": 3,
       "links": [
@@ -642,7 +642,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-06.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n10회차 · 2027.05.18(화) 저녁 8:20 온라인 Zoom\nC그룹(리더 전은정): 오은수, 원태경, 전미경, 조미선",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -668,7 +668,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-09.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n11회차 · 2027.06.01(화) 저녁 8:20 온라인 Zoom\nB그룹(리더 하지정): 임선영, 전미경, 전은정, 서수연",
+      "note": "",
       "rating": 0,
       "color": 6,
       "links": [
@@ -694,7 +694,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/kor-10.jpg",
-      "note": "인문고전독서지도사협회 · 한국사 1년과정 상반기 연구모임\n12회차 · 2027.06.15(화) 저녁 8:20 온라인 Zoom\nA그룹(리더 조선미): 이지영, 이은경, 이정옥, 임선영, 전미경",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -720,7 +720,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-01.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n1회 · 죄를 말하다 (1/3) · 2027.01.22(금)",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -746,7 +746,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-01.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n2회 · 죄를 말하다 (2/3) · 2027.02.05(금)",
+      "note": "",
       "rating": 0,
       "color": 1,
       "links": [
@@ -772,7 +772,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-01.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n3회 · 죄를 말하다 (3/3) · 2027.02.19(금)",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
@@ -798,7 +798,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-02.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n4회 · 순전한 기독교 (1/2) · 2027.03.05(금)",
+      "note": "",
       "rating": 0,
       "color": 3,
       "links": [
@@ -824,7 +824,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-02.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n5회 · 순전한 기독교 (2/2) · 2027.03.19(금)",
+      "note": "",
       "rating": 0,
       "color": 4,
       "links": [
@@ -850,7 +850,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-03.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n6회 · 예수는 역사다 (1/3) · 2027.04.02(금)",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -876,7 +876,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-03.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n7회 · 예수는 역사다 (2/3) · 2027.04.16(금)",
+      "note": "",
       "rating": 0,
       "color": 6,
       "links": [
@@ -902,7 +902,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-03.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n8회 · 예수는 역사다 (3/3) · 2027.05.07(금)",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -928,7 +928,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-04.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n9회 · 멋진 신세계 (1/2) · 2027.05.21(금)",
+      "note": "",
       "rating": 0,
       "color": 1,
       "links": [
@@ -954,7 +954,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-04.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n10회 · 멋진 신세계 (2/2) · 2027.06.04(금)",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
@@ -980,7 +980,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-05.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n11회 · 답이 되는 기독교 (1/3) · 2027.06.18(금)",
+      "note": "",
       "rating": 0,
       "color": 3,
       "links": [
@@ -1006,7 +1006,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-05.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n12회 · 답이 되는 기독교 (2/3) · 2027.07.02(금)",
+      "note": "",
       "rating": 0,
       "color": 4,
       "links": [
@@ -1032,7 +1032,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-05.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n13회 · 답이 되는 기독교 (3/3) · 2027.07.16(금)",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -1058,7 +1058,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-06.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n14회 · 1984 (1/2) · 2027.08.06(금)",
+      "note": "",
       "rating": 0,
       "color": 6,
       "links": [
@@ -1084,7 +1084,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-06.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n15회 · 1984 (2/2) · 2027.08.20(금)",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -1110,7 +1110,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-07.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n16회 · 만들어진 신 (1/4) · 2027.09.03(금)",
+      "note": "",
       "rating": 0,
       "color": 1,
       "links": [
@@ -1136,7 +1136,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-07.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n17회 · 만들어진 신 (2/4) · 2027.09.17(금)",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
@@ -1162,7 +1162,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-07.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n18회 · 만들어진 신 (3/4) · 2027.10.01(금)",
+      "note": "",
       "rating": 0,
       "color": 3,
       "links": [
@@ -1188,7 +1188,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-07.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n19회 · 만들어진 신 (4/4) · 2027.10.15(금)",
+      "note": "",
       "rating": 0,
       "color": 4,
       "links": [
@@ -1214,7 +1214,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-08.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n20회 · 리처드 도킨스, C. S. 루이스 그리고 삶의 의미 · 2027.11.05(금)",
+      "note": "",
       "rating": 0,
       "color": 5,
       "links": [
@@ -1240,7 +1240,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-09.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n21회 · 도미니언 (1/4) · 2027.11.19(금)",
+      "note": "",
       "rating": 0,
       "color": 6,
       "links": [
@@ -1266,7 +1266,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-09.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n22회 · 도미니언 (2/4) · 2027.12.03(금)",
+      "note": "",
       "rating": 0,
       "color": 0,
       "links": [
@@ -1292,7 +1292,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-09.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n23회 · 도미니언 (3/4) · 2027.12.17(금)",
+      "note": "",
       "rating": 0,
       "color": 1,
       "links": [
@@ -1318,7 +1318,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/mama-09.jpg",
-      "note": "2027 CURRICULUM · 매월 첫째·셋째 금요일 | 9권 24회 | 2027.1.22 ~ 12.31\n24회 · 도미니언 (4/4) · 2027.12.31(금)",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
@@ -1344,7 +1344,7 @@ as $sgseed$
       "page": 0,
       "doneDate": "",
       "cover": "covers/sup-01.jpg",
-      "note": "숲티처 모임 · 2027.01.03(일)",
+      "note": "",
       "rating": 0,
       "color": 2,
       "links": [
