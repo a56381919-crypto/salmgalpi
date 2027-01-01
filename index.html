@@ -463,7 +463,7 @@ const icons={home:'<path d="M3 10 12 3l9 7v10H5V10"/><path d="M9 20v-7h6v7"/>',b
 const ico=n=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
-const endOfNextMonth=(d=new Date())=>ymd(new Date(d.getFullYear(),d.getMonth()+2,0));
+const upcomingRangeEnd=(d=new Date())=>ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+28));
 const dayDiff=dateStr=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr||''));if(!m)return null;const t=today().split('-').map(Number);return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(t[0],t[1]-1,t[2]))/86400000)};
 const ddayText=dateStr=>{const d=dayDiff(dateStr);return d===null?'':d===0?'D-Day':d>0?'D-'+d:'D+'+Math.abs(d)};
 const ddayBadge=dateStr=>{const d=dayDiff(dateStr);if(d===null)return '';const cls=d===0?'dday now':d>0?(d<=3?'dday soon':d<=7?'dday near':'dday'):'dday past';return '<span class="'+cls+'">'+ddayText(dateStr)+'</span>'};
@@ -552,7 +552,7 @@ function render(){
 function home(){
   let n=completed(currentYear).length,g=goal(currentYear),r=data.books.filter(b=>b.status==='reading');
   let t=data.books.filter(b=>b.status==='todo').map((b,i)=>({b,i,d:(b.links||[]).filter(l=>l.date&&l.date>=today()&&data.clubs.some(c=>c.id===l.club)).map(l=>l.date).sort()[0]||'9999-12-31'})).sort((a,b)=>a.d.localeCompare(b.d)||a.i-b.i).map(x=>x.b);
-  let upcomingEnd=endOfNextMonth();
+  let upcomingEnd=upcomingRangeEnd();
   let upcoming=data.books.filter(b=>!isFinishedAndExpired(b)).flatMap(b=>(b.links||[]).filter(l=>l.date&&l.date>=today()&&l.date<=upcomingEnd&&data.clubs.some(c=>c.id===l.club)).map(l=>({b,l,c:data.clubs.find(c=>c.id===l.club)}))).sort((a,b)=>a.l.date.localeCompare(b.l.date));
   let recentDone=data.books.filter(b=>b.status==='done').map((b,i)=>({b,i,d:b.doneDate||b.endDate||''})).sort((a,z)=>z.d.localeCompare(a.d)||a.i-z.i).map(x=>x.b);
   return (data.demo?'<div class="notice">사용 방법을 살펴볼 수 있는 예시 책장이에요.<button class="link" onclick="clearDemo()">빈 책장 시작</button></div>':'')
