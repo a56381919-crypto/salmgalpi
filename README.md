@@ -351,3 +351,5 @@
   - 합성 경계 2027-01-01: 2026-12-31·2027-01-01(D-0)·01-02(D-1)·01-28(D-27)·01-29(D-28) 포함 / 01-30(D-29)·01-31(D-30)·02-28·03-01 제외 · D-day `D-Day`/`D-28` 표시 · `읽기를 기다리는 책` 은 4주 밖(D-29·D-30) 책도 그대로 포함.
   - 윤년 2028-02-20 → 2/20·3/18·3/19 포함, 2/19·3/20 제외. 연말 2027-12-31 → 12/31·2028-01-27·01-28 포함, 12/30·01-29 제외. 빈 책장 안내 유지. 콘솔/페이지 오류 0, 390px 가로 넘침 없음.
 - 스크린샷(390px, `browser/`): `salmgalpi-home-upcoming-4weeks-2027-01-01-390.png` (전체 페이지 `…-390-full.png`).
+- 배포: 커밋 `c3a4abb` → `main` push → GitHub Vercel 상태 `success`("Deployment has completed"). `GET https://salmgalpi.vercel.app/` **200**, 배포 `index.html` SHA-256 `639ff4ff41f21cf9a0af9a4a40894a391e94b5adea53738233c47db8cf3c846a` 가 로컬과 일치, `upcomingRangeEnd`(+28) 포함 · `endOfNextMonth` 0건.
+- 배포 HTML 로 다시 만든 미러(`work/salmgalpi/deploy-mirror-2027-01-01`, `/api/*` mock)에서 같은 22개 검사 **22/22 통과**(`work/salmgalpi/upcoming-4weeks-live-mirror-report.json`). 스크린샷 `browser/salmgalpi-home-upcoming-4weeks-live-2027-01-01-390.png`.
